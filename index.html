@@ -103,8 +103,23 @@ textarea{width:100%;min-height:90px;border:1px solid var(--bd);border-radius:6px
 .ct .op{font-size:11px;font-weight:700;line-height:1.15;max-height:26px;overflow:hidden;margin:2px 0}
 .ct .rs{font-size:14px;font-weight:800;text-align:right}
 .cul{font-size:12px;opacity:.8}.cul svg{vertical-align:-2px}
+.pm .f1{font-size:11px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+.pm .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pm .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pm .ci{width:100%;font-size:14px}.pm .bar .ci{width:auto}.pm .card{margin-bottom:14px}
+.crest{display:flex;align-items:center;justify-content:center;width:110px;height:110px;border:2px dashed var(--bd);border-radius:12px;margin-top:8px;overflow:hidden;cursor:pointer;color:var(--mu);font-size:12px;text-align:center}.crest img{width:100%;height:100%;object-fit:contain}
+.cvg{margin:10px 0 4px;font-weight:700;color:var(--ac);font-size:13px}
+.cvr{display:grid;grid-template-columns:34px 56px 1fr 130px 40px;gap:6px;align-items:center;margin-bottom:4px}
+.cvr .pv{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--bd);display:inline-block}
+.gchip{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:20px;padding:5px 11px;margin:3px 4px 3px 0;cursor:pointer;font-size:13px}.gchip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.stg{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;align-items:center;margin-top:6px}.stg .stl{text-align:center;font-size:13px}
+.gdm{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:10px}.gdm canvas{width:100%;border:1px solid var(--bd);border-radius:10px;background:#f3f5f8}
+.eis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.eis>div{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;color:#fff}.q1{background:#16a34a}.q2{background:#2563eb}.q3{background:#d97706}.q4{background:#dc2626}
+.eis .ci,.eis textarea{background:rgba(255,255,255,.93);color:#111;border:0;min-height:0}.eis textarea{min-height:70px}
+.pmstrip{display:flex;gap:10px;overflow-x:auto}.pmstrip canvas{width:300px;height:auto;flex:0 0 auto;border-radius:10px}
+.pimg{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px dashed var(--bd);border-radius:50%;overflow:hidden;cursor:pointer;font-size:10px;color:var(--mu)}.pimg img{width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.pm .f3,.gdm{grid-template-columns:1fr}.cvr{grid-template-columns:30px 48px 1fr 108px 36px}}
 </style></head><body>
-<div id="app"></div>
+<div id="app"></div><datalist id="dpos"><option>Portero</option><option>Defensa</option><option>Centrocampista</option><option>Delantero</option></datalist>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script src="xlsx.full.min.js"></script>
 <script>
@@ -134,14 +149,14 @@ function newSess(){const s={id:uid(),season:SEASON,f:{fecha:today(),cat:SEASON},
 
 function render(){
  const a=$('#app');
- if(view==='home'){a.innerHTML=`<h1>Entrenamientos de Fútbol ${SEASON}</h1><p style="text-align:center;opacity:.6;font-size:12px;margin:-14px 0 18px">Versión 09/11/2026 · cuadro de partidos</p><div class="home">
+ if(view==='home'){a.innerHTML=`<h1>Entrenamientos de Fútbol ${SEASON}</h1><p style="text-align:center;opacity:.6;font-size:12px;margin:-14px 0 18px">Versión 30/11/2026 · previa y análisis del partido</p><div class="home">
  <button data-act="go" data-v="pl">1 · Plantilla</button><button data-act="go" data-v="as">2 · Asistencia jugadores</button>
- <button data-act="go" data-v="ba">3 · Batería ejercicios</button><button data-act="go" data-v="en">4 · Entrenamiento</button><button data-act="go" data-v="hi">5 · Historial de entrenamientos</button><button data-act="go" data-v="ct">6 · Control de asistencia</button><button data-act="go" data-v="ca">7 · Calendario</button><button data-act="go" data-v="re">8 · Resultados por jornada</button><button data-act="go" data-v="cl">9 · Clasificación</button><button data-act="go" data-v="cu">10 · Cuadro de partidos</button></div><div class="bar" style="justify-content:center;margin-top:28px"><button class="btn s" data-act="bkx">Exportar copia de seguridad</button><label class="btn s" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,.txt,application/json,text/plain" hidden></label></div>`;return}
+ <button data-act="go" data-v="ba">3 · Batería ejercicios</button><button data-act="go" data-v="en">4 · Entrenamiento</button><button data-act="go" data-v="hi">5 · Historial de entrenamientos</button><button data-act="go" data-v="ct">6 · Control de asistencia</button><button data-act="go" data-v="ca">7 · Calendario</button><button data-act="go" data-v="re">8 · Resultados por jornada</button><button data-act="go" data-v="cl">9 · Clasificación</button><button data-act="go" data-v="cu">10 · Cuadro de partidos</button><button data-act="go" data-v="pv">11 · Previa del partido</button><button data-act="go" data-v="an">12 · Análisis del partido</button></div><div class="bar" style="justify-content:center;margin-top:28px"><button class="btn s" data-act="bkx">Exportar copia de seguridad</button><label class="btn s" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,.txt,application/json,text/plain" hidden></label></div>`;return}
  const back=`<div class="bar"><button class="btn s" data-act="go" data-v="home">← Inicio</button><b>Entrenamientos de Fútbol ${SEASON}</b></div>`;
- if(compRender(a,back)||cuRender(a,back))return;
+ if(compRender(a,back)||cuRender(a,back)||pmRender(a,back))return;
  if(view==='pl'){
-  a.innerHTML=back+`<h2>Plantilla</h2><div class="bar"><button class="btn" data-act="addp">+ Añadir jugador</button></div><div class="wrap"><table><tr><th>Temporada</th><th>Dorsal</th><th>Nombre</th><th>Posición</th><th>Fecha de nacimiento</th><th>Altura (cm)</th><th>Peso (kg)</th><th></th></tr>`+
-  cp().map(p=>`<tr><td style="padding:6px">${SEASON}</td>`+[['num','number'],['name','text'],['pos','text'],['dob','date'],['h','number'],['w','number']].map(([f,t])=>`<td><input data-p="${p.id}" data-f="${f}" type="${t}" value="${esc(p[f])}"></td>`).join('')+`<td><button class="btn d" data-act="delp" data-id="${p.id}">✕</button></td></tr>`).join('')+`</table></div>`;
+  a.innerHTML=back+`<h2>Plantilla</h2><div class="bar"><button class="btn" data-act="addp">+ Añadir jugador</button></div><div class="wrap"><table><tr><th>Temporada</th><th>Dorsal</th><th>Nombre</th><th>Posición</th><th>Fecha de nacimiento</th><th>Altura (cm)</th><th>Peso (kg)</th><th>Imagen</th><th></th></tr>`+
+  cp().map(p=>`<tr><td style="padding:6px">${SEASON}</td>`+[['num','number'],['name','text'],['pos','text'],['dob','date'],['h','number'],['w','number']].map(([f,t])=>`<td><input data-p="${p.id}" data-f="${f}" type="${t}"${f==='pos'?' list="dpos"':''} value="${esc(p[f])}"></td>`).join('')+`<td style="text-align:center"><label class="pimg">${p.img?`<img src="${p.img}">`:'+ foto'}<input type="file" accept="image/*" data-pimg="${p.id}" hidden></label></td><td><button class="btn d" data-act="delp" data-id="${p.id}">✕</button></td></tr>`).join('')+`</table></div>`;
  }
  if(view==='as'){
   const d=S.att[attDate]||{};
@@ -436,7 +451,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.vin&&t.files[0]){const f=t.files[0],x=S.ex.find(q=>q.id===d.vin);t.value='';if(!x)return;
   if(f.size>100*1048576)return alert('El vídeo pesa '+Math.round(f.size/1048576)+' MB. El máximo es 100 MB: recórtalo a unos 30 segundos o usa un enlace.');
   mediaPut(x.id,f).then(()=>{x.vid={kind:'file',name:f.name,size:f.size};save();refresh();bkMsg('Vídeo guardado')}).catch(()=>alert('No se pudo guardar el vídeo en este dispositivo (¿falta espacio?).'))}});
-window.openEditor=openEditor;window.hydrateVideos=hydrate;
+window.openEditor=openEditor;window.hydrateVideos=hydrate;window.mediaPut=mediaPut;window.mediaGet=mediaGet;window.mediaDel=mediaDel;
 })();
 function vidHtml(e){if(!e.vid)return '<div class="bar" style="margin:0"><label class="btn s" style="cursor:pointer">Añadir vídeo<input type="file" accept="video/*" data-vin="'+e.id+'" hidden></label><button class="btn s" data-act="vurl" data-id="'+e.id+'">Pegar enlace</button></div>';
  return '<div>'+(e.vid.kind==='url'?'<a class="btn s" href="'+esc(e.vid.url)+'" target="_blank" rel="noopener">▶ Ver vídeo (enlace)</a>':'<video data-vid="'+e.id+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video>')+'<div style="margin-top:6px"><button class="btn s" data-act="vdel" data-id="'+e.id+'">Quitar vídeo</button></div></div>'}
@@ -467,6 +482,233 @@ function cuRender(a,back){
   '<p class="cul">'+CU_PLANE+' = juega fuera · sin icono = juega en casa · el resultado se muestra desde el equipo de la fila (primero sus goles): borde verde = victoria, amarillo = empate, rojo = derrota · – = no jugado. Toca un partido para ir a sus resultados.</p>';
  return true}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act="cumatch"]');if(!t)return;reR=+t.dataset.r;view='re';render()});
+
+// ===== PREVIA Y ANÁLISIS DEL PARTIDO =====
+(function(){
+const GL={P:'Porteros',D:'Defensas',C:'Centrocampistas',F:'Delanteros','':'Otros'},GN={P:'Portero',D:'Defensa',C:'Centrocampista',F:'Delantero','':'Otros'},GO=['P','D','C','F',''];
+const TIPOS_TIRO=['Pie derecho','Pie izquierdo','Cabeza','Otro'],SITS=['Jugada regular','Córner','Falta','Penalti','Contraataque','Saque de banda','Rechace','Otra'];
+const STS=[['xg','Goles esperados (xG)','h'],['ts','Tiros totales','h'],['tf','Tiros fuera','h'],['tp','Tiros a puerta','h'],['ta','Toques en el área rival','h'],['oc','Ocasiones claras','h'],['of','Ocasiones claras falladas','h'],['pp','Pases precisos','h'],['fa','Faltas','l'],['fj','Fueras de juego','l'],['sc','Saques de esquina','h']];
+const CH='#2f7bff',CA='#ef4444',TEAL='#5eead4',F='Arial,Helvetica,sans-serif';
+const posGroup=p=>{const s=nz(p);if(!s||s==='-')return '';
+ if(/^(por|gk|arquer)/.test(s))return 'P';
+ if(/^(def|dfc|central|lat|ld$|li$|carril)/.test(s))return 'D';
+ if(/^(cen|med|mc|pivot|inter)/.test(s))return 'C';
+ if(/^(del|dc$|ext|punta|ariete)/.test(s))return 'F';
+ return ''};
+const L=()=>S.pm||(S.pm=[]),CR=()=>S.crests||(S.crests={});
+let PM=null,SELG=null,tmr=0,tok=0;
+const blankM=()=>({id:uid(),comp:'',date:'',time:'',stadium:'',ours:'h',h:{name:''},a:{name:''},conv:{h:[],a:[]},notes:'',p1:'',pX:'',p2:'',gh:'',ga:'',resumen:'',st:{},goals:[],eis:{},vid:null});
+const cur=()=>{let m=L().find(x=>x.id===PM);if(!m){m=L()[L().length-1];if(!m){m=blankM();L().push(m);save()}PM=m.id}return m};
+const nmOf=(m,s)=>((m[s]&&m[s].name)||'').trim()||(s==='h'?'Local':'Visitante');
+const crestOf=(m,s)=>CR()[nz(m[s].name)]||'';
+const dlong=d=>{if(!d)return '';const s=new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');return s.charAt(0).toUpperCase()+s.slice(1)};
+const mk=s=>{const q=String(s||'').match(/(\d+)(?:\s*\+\s*(\d+))?/);return q?(+q[1])+(q[2]?(+q[2])/100:0):999};
+const nv=s=>{const q=String(s==null?'':s).replace(',','.').match(/-?\d+(\.\d+)?/);return q?parseFloat(q[0]):null};
+const setP=(o,p,v)=>{const k=p.split('.');for(let i=0;i<k.length-1;i++)o=o[k[i]]=o[k[i]]||{};o[k[k.length-1]]=v};
+const getP=(o,p)=>{const v=p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);return v==null?'':v};
+const slug=m=>(nmOf(m,'h')+'-'+nmOf(m,'a')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_').toLowerCase();
+const goalsOf=(m,s)=>m.goals.filter(g=>g.side===s).sort((a,b)=>mk(a.min)-mk(b.min));
+const score=m=>[m.gh!==''?m.gh:goalsOf(m,'h').length,m.ga!==''?m.ga:goalsOf(m,'a').length];
+const rs=(f,sz,mime,cb,sq)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h;if(sq){const s=Math.min(w,h);sx=(w-s)/2;sy=(h-s)/2;sw=sh=s;w=h=sz}else{const k=Math.min(1,sz/Math.max(w,h));w=w*k;h=h*k}const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(mime==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(im,sx,sy,sw,sh,0,0,w,h);cb(c.toDataURL(mime,.85))};im.src=r.result};r.readAsDataURL(f)};
+// ---------- utilidades de dibujo
+const IC={};const kLoad=src=>{if(!src)return Promise.resolve(null);const k=src.length+src.slice(30,60);return IC[k]||(IC[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))};
+const kT=(c,t,x,y,w,s,col,al)=>{c.font=w+' '+s+'px '+F;c.fillStyle=col;c.textAlign=al||'left';c.fillText(String(t),x,y)};
+function kFit(c,t,x,y,mw,w,s,col,al){let z=s;c.font=w+' '+z+'px '+F;while(c.measureText(t).width>mw&&z>12){z--;c.font=w+' '+z+'px '+F}c.fillStyle=col;c.textAlign=al||'left';c.fillText(String(t),x,y);return z}
+function kWrap(c,t,mw){const out=[];for(const p of String(t||'').split('\n')){let l='';for(const wd of p.split(/\s+/)){const x=l?l+' '+wd:wd;if(c.measureText(x).width>mw&&l){out.push(l);l=wd}else l=x}out.push(l)}return out}
+const kRR=(c,x,y,w,h,r,fill)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill()}};
+const kLS=(c,v)=>{try{c.letterSpacing=v}catch(e){}};
+function kBg(c,W,H){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1220');g.addColorStop(1,'#15305a');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#2e9a9c';c.fillRect(0,0,W,10)}
+function kCrest(c,img,name,cx,cy,r,col){c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle='rgba(255,255,255,.1)';c.fill();
+ if(img){const k=Math.min(r*1.7/img.width,r*1.7/img.height);c.drawImage(img,cx-img.width*k/2,cy-img.height*k/2,img.width*k,img.height*k)}
+ else{c.beginPath();c.arc(cx,cy,r*.82,0,7);c.fillStyle=col;c.fill();c.textBaseline='middle';kT(c,(name||'?').trim().slice(0,3).toUpperCase(),cx,cy,'bold',Math.round(r*.6),'#fff','center');c.textBaseline='top'}}
+function kAvatar(c,img,x,y,r){c.save();c.beginPath();c.arc(x+r,y+r,r,0,7);c.clip();if(img){const k=Math.max(2*r/img.width,2*r/img.height);c.drawImage(img,x+r-img.width*k/2,y+r-img.height*k/2,img.width*k,img.height*k)}else{c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x,y,2*r,2*r)}c.restore()}
+function kBall(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#111';c.lineWidth=2;c.stroke();c.fillStyle='#111';c.beginPath();for(let i=0;i<5;i++){const a=i*1.2566-1.5708;c[i?'lineTo':'moveTo'](x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5)}c.closePath();c.fill()}
+function pitch(c,x,y,w,line,bg){const s=w/105,h=68*s;c.save();c.translate(x,y);kRR(c,0,0,w,h,16,bg);c.clip();c.scale(s,s);c.strokeStyle=line;c.fillStyle=line;c.lineWidth=.55;
+ c.strokeRect(.3,.3,104.4,67.4);c.beginPath();c.moveTo(52.5,0);c.lineTo(52.5,68);c.stroke();c.beginPath();c.arc(52.5,34,9.15,0,7);c.stroke();
+ for(let sd=0;sd<2;sd++){c.save();if(sd){c.translate(105,68);c.rotate(Math.PI)}c.strokeRect(0,13.84,16.5,40.32);c.strokeRect(0,24.84,5.5,18.32);c.beginPath();c.arc(11,34,.4,0,7);c.fill();c.beginPath();c.arc(11,34,9.15,-.9273,.9273);c.stroke();c.restore()}
+ c.restore();return h}
+function goalMouth(c,x,y,w,h,line){c.save();c.translate(x,y);c.strokeStyle=line;c.lineWidth=1;for(let i=1;i<10;i++){c.beginPath();c.moveTo(w*i/10,0);c.lineTo(w*i/10,h);c.stroke()}for(let j=1;j<4;j++){c.beginPath();c.moveTo(0,h*j/4);c.lineTo(w,h*j/4);c.stroke()}c.lineWidth=5;c.strokeStyle='#1f2937';c.beginPath();c.moveTo(0,h);c.lineTo(0,2);c.lineTo(w,2);c.lineTo(w,h);c.stroke();c.restore()}
+// ---------- vistas
+const mSel=m=>'<div class="bar"><select id="pmsel" class="ci">'+L().map(x=>'<option value="'+x.id+'" '+(x.id===m.id?'selected':'')+'>'+esc((x.date?fmtD(x.date):'sin fecha')+' · '+nmOf(x,'h')+' - '+nmOf(x,'a'))+'</option>').join('')+'</select><button class="btn" data-act="pmnew">+ Nuevo partido</button><button class="btn s" data-act="pmdup">Duplicar</button><button class="btn d" data-act="pmdel">Eliminar</button></div>';
+const II=m=>(p,ph,t,x)=>'<input class="ci" data-pm="'+p+'" type="'+(t||'text')+'" placeholder="'+(ph||'')+'" value="'+esc(getP(m,p))+'" '+(x||'')+'>';
+const crestBox=(m,s)=>{const u=crestOf(m,s);return '<label class="crest">'+(u?'<img src="'+u+'">':'Subir escudo')+'<input type="file" accept="image/*" data-crest="'+s+'" hidden></label>'};
+function convHtml(m,s){
+ const own=m.ours===s,list=m.conv[s],used=new Set(list.map(i=>i.pid).filter(Boolean));let add;
+ if(own){const gr={};cp().filter(p=>!used.has(p.id)).forEach(p=>{const g=posGroup(p.pos);(gr[g]=gr[g]||[]).push(p)});
+  add='<div class="bar"><select class="ci" data-cvadd="'+s+'"><option value="">+ Añadir jugador de la plantilla…</option>'+GO.filter(g=>gr[g]).map(g=>'<optgroup label="'+GL[g]+'">'+gr[g].map(p=>'<option value="'+p.id+'">'+esc((p.num||'-')+' · '+p.name)+'</option>').join('')+'</optgroup>').join('')+'</select><button class="btn s" data-act="cvall" data-side="'+s+'">Añadir todos</button></div>'}
+ else add='<div class="bar"><input class="ci" id="cvn_'+s+'" placeholder="Dorsal" style="width:70px"><input class="ci" id="cvt_'+s+'" placeholder="Nombre del jugador" style="flex:1;min-width:140px"><select class="ci" id="cvg_'+s+'">'+GO.map(g=>'<option value="'+g+'">'+GN[g]+'</option>').join('')+'</select><button class="btn" data-act="cvadd" data-side="'+s+'">+ Añadir</button></div>';
+ const rows=GO.map(g=>{const its=list.map((it,i)=>[it,i]).filter(([it])=>(it.g||'')===g);if(!its.length)return '';
+  return '<div class="cvg">'+GL[g]+' ('+its.length+')</div>'+its.map(([it,i])=>{const p=it.pid&&S.players.find(x=>x.id===it.pid);
+   return '<div class="cvr">'+(p&&p.img?'<img class="pv" src="'+p.img+'">':'<span class="pv"></span>')+'<input class="ci" data-cv="'+s+'|'+i+'|n" value="'+esc(it.n)+'" placeholder="Nº"><input class="ci" data-cv="'+s+'|'+i+'|name" value="'+esc(it.name)+'"><select class="ci" data-cv="'+s+'|'+i+'|g">'+GO.map(x=>'<option value="'+x+'" '+((it.g||'')===x?'selected':'')+'>'+GN[x]+'</option>').join('')+'</select><button class="btn d" data-act="cvdel" data-side="'+s+'" data-i="'+i+'">✕</button></div>'}).join('')}).join('');
+ return '<div class="card"><b>Convocatoria · '+esc(nmOf(m,s))+(own?' (nuestro equipo)':'')+'</b>'+add+(rows||'<small>Sin convocados todavía.</small>')+'</div>'}
+function pvHtml(m){const I=II(m),cal=CO().matches.slice().sort((x,y)=>x.round-y.round);
+ return '<h2>Previa del partido</h2>'+mSel(m)+
+ '<div class="card"><b>Datos del partido</b><div class="f2"><label class="f1">Competición / jornada'+I('comp','Ej.: Liga · Jornada 12')+'</label><label class="f1">Estadio'+I('stadium','Estadio o campo')+'</label><label class="f1">Fecha'+I('date','','date')+'</label><label class="f1">Hora'+I('time','','time')+'</label></div>'+
+ (cal.length?'<label class="f1">Rellenar desde el calendario<select class="ci" id="pmcal"><option value="">Elegir partido del calendario…</option>'+cal.map(x=>'<option value="'+x.id+'">'+esc('J'+x.round+' · '+tnm(x.home)+' - '+tnm(x.away)+(x.date?' · '+x.date:''))+'</option>').join('')+'</select></label>':'')+
+ '<label class="f1">Nuestro equipo es<select class="ci" data-pm="ours"><option value="h" '+(m.ours==='h'?'selected':'')+'>Local</option><option value="a" '+(m.ours==='a'?'selected':'')+'>Visitante</option></select></label></div>'+
+ '<div class="card"><b>Equipos</b><div class="f2"><div><label class="f1">Local'+I('h.name','Nombre del equipo local')+'</label>'+crestBox(m,'h')+'</div><div><label class="f1">Visitante'+I('a.name','Nombre del equipo visitante')+'</label>'+crestBox(m,'a')+'</div></div></div>'+
+ convHtml(m,'h')+convHtml(m,'a')+
+ '<div class="card"><b>Valoración 1X2 (%)</b><div class="f3"><label class="f1">1 · Local'+I('p1','%','number','min="0" max="100"')+'</label><label class="f1">X · Empate'+I('pX','%','number','min="0" max="100"')+'</label><label class="f1">2 · Visitante'+I('p2','%','number','min="0" max="100"')+'</label></div><small id="pvsum"></small></div>'+
+ '<div class="card"><b>Indicaciones</b><textarea data-pm="notes" placeholder="Claves, objetivos, consignas…">'+esc(m.notes)+'</textarea></div>'+
+ '<div class="card"><b>Vista previa</b><canvas id="pvc" style="width:100%;border-radius:10px"></canvas><div class="bar" style="margin-top:10px"><button class="btn" data-act="pvexp">Exportar PNG</button></div></div>'}
+function goalsList(m,s){const g=goalsOf(m,s);return (g.length?g.map(x=>'<button class="gchip'+(x.id===SELG?' on':'')+'" data-act="gsel" data-id="'+x.id+'">● '+esc(x.min||'?')+"' "+esc(x.who||'')+'</button>').join(''):'<small>Sin goles.</small>')}
+function goalCard(m){const g=m.goals.find(x=>x.id===SELG);if(!g)return '<small>Pulsa un gol para ver su ficha.</small>';
+ const opt=(a,v)=>a.map(x=>'<option '+(v===x?'selected':'')+'>'+x+'</option>').join('');
+ return '<div class="gd"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><b>'+esc(g.min||'?')+"' "+esc(g.who||'Gol')+' · '+esc(nmOf(m,g.side))+'</b><button class="btn d" data-act="gdel" data-id="'+g.id+'">Eliminar gol</button></div>'+
+ '<div class="f3"><label class="f1">Minuto<input class="ci" data-g="min" value="'+esc(g.min)+'" placeholder="Ej.: 45+2"></label><label class="f1">Goleador<input class="ci" data-g="who" list="dpl" value="'+esc(g.who)+'"></label><label class="f1">Resultado<input class="ci" value="Gol" readonly></label></div>'+
+ '<div class="f3" style="margin-top:8px"><label class="f1">Tipo de tiro<select class="ci" data-g="tipo">'+opt(TIPOS_TIRO,g.tipo)+'</select></label><label class="f1">Situación<select class="ci" data-g="sit">'+opt(SITS,g.sit)+'</select></label><label class="f1">xG<input class="ci" data-g="xg" value="'+esc(g.xg)+'" placeholder="0,12"></label></div>'+
+ '<div class="f3" style="margin-top:8px"><label class="f1">xGOT<input class="ci" data-g="xgot" value="'+esc(g.xgot)+'" placeholder="0,65"></label></div>'+
+ '<div class="gdm"><div><small>Posición del tiro (toca el campo)</small><canvas id="gcp" width="540" height="350"></canvas></div><div><small>Dónde entró (toca la portería)</small><canvas id="gcg" width="300" height="130"></canvas></div></div></div>'}
+function drawGoalCanvases(m){const g=m.goals.find(x=>x.id===SELG);if(!g)return;
+ const p=document.getElementById('gcp');if(p){const c=p.getContext('2d');c.clearRect(0,0,540,350);const h=pitch(c,0,(350-68*540/105)/2,540,'#c3cbd3','#f3f5f8');if(g.pp){const y0=(350-h)/2;c.beginPath();c.arc(g.pp.x*540,y0+g.pp.y*h,13,0,7);c.fillStyle=g.side==='h'?CH:CA;c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke()}}
+ const q=document.getElementById('gcg');if(q){const c=q.getContext('2d');c.clearRect(0,0,300,130);c.fillStyle='#f3f5f8';c.fillRect(0,0,300,130);goalMouth(c,20,10,260,110,'#c3cbd3');if(g.gp)kBall(c,20+g.gp.x*260,10+g.gp.y*110,11)}}
+function anHtml(m){const I=II(m),sc=score(m);
+ const stg=(k,l)=>'<div class="stg"><input class="ci" data-st="'+k+'|0" value="'+esc((m.st[k]||[])[0])+'"><span class="stl">'+l+'</span><input class="ci" data-st="'+k+'|1" value="'+esc((m.st[k]||[])[1])+'"></div>';
+ const eq=(cls,t,body)=>'<div class="'+cls+'"><b>'+t+'</b>'+body+'</div>';
+ return '<h2>Análisis del partido</h2>'+mSel(m)+
+ '<div class="card"><b>Resultado</b><div class="f3" style="align-items:start"><div>'+crestBox(m,'h')+'<label class="f1">Local'+I('h.name','Local')+'</label></div><div style="text-align:center"><label class="f1">Marcador<span style="display:flex;gap:6px;align-items:center;justify-content:center">'+I('gh','0','number','min="0" style="width:64px;text-align:center"')+'-'+I('ga','0','number','min="0" style="width:64px;text-align:center"')+'</span></label><small>Vacío = cuenta los goles</small></div><div>'+crestBox(m,'a')+'<label class="f1">Visitante'+I('a.name','Visitante')+'</label></div></div>'+
+ '<div class="f2"><label class="f1">Fecha'+I('date','','date')+'</label><label class="f1">Competición / jornada'+I('comp','Ej.: Liga · Jornada 12')+'</label></div></div>'+
+ '<div class="card"><b>Resumen</b><textarea data-pm="resumen" placeholder="Resumen del partido…">'+esc(m.resumen)+'</textarea></div>'+
+ '<div class="card"><b>Estadísticas</b><div class="stg"><b style="color:'+CH+'">'+esc(nmOf(m,'h'))+'</b><span></span><b style="color:'+CA+'">'+esc(nmOf(m,'a'))+'</b></div>'+stg('pos','Posesión (%)')+STS.map(s=>stg(s[0],s[1])).join('')+'</div>'+
+ '<div class="card"><b>Goles (en orden cronológico)</b><div class="f2"><div><b style="color:'+CH+'">'+esc(nmOf(m,'h'))+'</b><div class="gls" id="gls_h">'+goalsList(m,'h')+'</div><button class="btn s" data-act="gadd" data-side="h">+ Gol local</button></div><div><b style="color:'+CA+'">'+esc(nmOf(m,'a'))+'</b><div class="gls" id="gls_a">'+goalsList(m,'a')+'</div><button class="btn s" data-act="gadd" data-side="a">+ Gol visitante</button></div></div><div id="gcard" style="margin-top:12px">'+goalCard(m)+'</div></div>'+
+ '<div class="card"><b>Claves del partido (diagrama de Eisenhower)</b><div class="eis">'+
+  eq('q1','Los 2 mejores · '+esc(nmOf(m,'h')),I('eis.h1','Mejor jugador','text','list="dpl"')+I('eis.h2','Segundo mejor','text','list="dpl"'))+
+  eq('q2','Los 2 mejores · '+esc(nmOf(m,'a')),I('eis.a1','Mejor jugador','text','list="dpl"')+I('eis.a2','Segundo mejor','text','list="dpl"'))+
+  eq('q3','El árbitro',I('eis.arb','Nombre del árbitro')+'<textarea data-pm="eis.arbn" placeholder="Valoración">'+esc(getP(m,'eis.arbn'))+'</textarea>')+
+  eq('q4','El bluf del partido','<textarea data-pm="eis.bluf" placeholder="La decepción del partido…">'+esc(getP(m,'eis.bluf'))+'</textarea>')+'</div></div>'+
+ '<div class="card"><b>Vídeo (opcional)</b>'+(m.vid?(m.vid.kind==='url'?'<a class="btn s" href="'+esc(m.vid.url)+'" target="_blank" rel="noopener">▶ Ver vídeo (enlace)</a>':'<video data-pmv="'+m.id+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video>')+'<div class="bar" style="margin:8px 0 0"><button class="btn s" data-act="vsh">Compartir vídeo</button><button class="btn s" data-act="pvdel">Quitar vídeo</button></div>':'<div class="bar" style="margin:0"><label class="btn s" style="cursor:pointer">Añadir vídeo<input type="file" accept="video/*" data-pmvin="1" hidden></label><button class="btn s" data-act="pvurl">Pegar enlace</button></div>')+'<small>El vídeo se comparte junto a las imágenes en el mismo envío, no se mezcla dentro del PNG.</small></div>'+
+ '<div class="card"><b>Vista previa (carrusel)</b><div class="pmstrip" id="answ"></div><div class="bar" style="margin-top:10px"><button class="btn" data-act="anexp">Exportar PNG'+(m.vid&&m.vid.kind==='file'?' + vídeo':'')+'</button></div></div>'}
+// ---------- previa: dibujo
+async function pvDraw(m){
+ const W=1080,T=document.createElement('canvas');T.width=W;T.height=3800;const c=T.getContext('2d');c.textBaseline='top';
+ const [ci,cj]=await Promise.all([kLoad(crestOf(m,'h')),kLoad(crestOf(m,'a'))]);
+ const pimg={};await Promise.all(m.conv.h.concat(m.conv.a).map(async it=>{const p=it.pid&&S.players.find(x=>x.id===it.pid);if(p&&p.img&&!pimg[p.id])pimg[p.id]=await kLoad(p.img)}));
+ kLS(c,'8px');kT(c,'PREVIA DEL PARTIDO',540,44,'bold',30,TEAL,'center');kLS(c,'0px');
+ let y=92;if(m.comp)kFit(c,m.comp,540,y,900,'normal',30,'#cbd5e1','center');
+ kCrest(c,ci,nmOf(m,'h'),220,300,125,CH);kCrest(c,cj,nmOf(m,'a'),860,300,125,CA);kT(c,'VS',540,262,'bold',88,'rgba(255,255,255,.35)','center');
+ kFit(c,nmOf(m,'h'),220,448,420,'bold',46,'#fff','center');kFit(c,nmOf(m,'a'),860,448,420,'bold',46,'#fff','center');
+ kT(c,m.ours==='h'?'NUESTRO EQUIPO':'LOCAL',220,506,'bold',22,m.ours==='h'?TEAL:'#94a3b8','center');kT(c,m.ours==='a'?'NUESTRO EQUIPO':'VISITANTE',860,506,'bold',22,m.ours==='a'?TEAL:'#94a3b8','center');
+ y=560;const dt=[dlong(m.date),m.time].filter(Boolean).join(' · ');
+ if(dt||m.stadium){const h=(dt&&m.stadium)?130:84;kRR(c,60,y,960,h,22,'rgba(255,255,255,.08)');let ty=y+22;if(dt){kFit(c,dt,540,ty,900,'bold',38,'#fff','center');ty+=58}if(m.stadium)kFit(c,m.stadium,540,ty-(dt?0:0),900,'normal',30,'#cbd5e1','center');y+=h+36}
+ const pv=[m.p1,m.pX,m.p2];
+ if(pv.some(v=>v!=='')){kLS(c,'6px');kT(c,'VALORACIÓN 1X2',540,y,'bold',26,TEAL,'center');kLS(c,'0px');y+=48;
+  const lab=['1 · LOCAL','X · EMPATE','2 · VISITANTE'],col=[CH,'#94a3b8',CA];
+  pv.forEach((v,i)=>{const x=60+i*330;kRR(c,x,y,300,140,18,'rgba(255,255,255,.08)');kT(c,lab[i],x+150,y+16,'bold',22,'#cbd5e1','center');kT(c,(v===''?'–':v+'%'),x+150,y+52,'bold',70,col[i]==='#94a3b8'?'#e2e8f0':'#fff','center');c.fillStyle=col[i];c.fillRect(x+20,y+128,260,6)});
+  y+=164;const tot=pv.reduce((a,v)=>a+(nv(v)||0),0);
+  if(tot>0){let x=60;pv.forEach((v,i)=>{const w=960*(nv(v)||0)/tot;c.fillStyle=col[i];c.fillRect(x,y,w,22);x+=w});if(Math.round(tot)!==100)kT(c,'(las valoraciones suman '+Math.round(tot)+'%)',540,y+30,'normal',20,'#94a3b8','center')}
+  y+=Math.round(tot)!==100&&tot>0?70:50}
+ kLS(c,'6px');kT(c,'CONVOCATORIAS',540,y,'bold',30,TEAL,'center');kLS(c,'0px');y+=60;
+ const ys=[y,y];['h','a'].forEach((s,k)=>{const X=k?560:60,CW=460,list=m.conv[s],own=m.ours===s,hasPh=own&&list.some(it=>it.pid&&pimg[it.pid]);let yy=ys[k];
+  kRR(c,X,yy,CW,56,14,s==='h'?CH:CA);kFit(c,nmOf(m,s),X+CW/2,yy+10,CW-30,'bold',34,'#fff','center');yy+=76;
+  if(!list.length){kT(c,'Sin convocatoria',X+CW/2,yy,'normal',26,'#94a3b8','center');yy+=50}
+  GO.forEach(g=>{const its=list.filter(it=>(it.g||'')===g);if(!its.length)return;kLS(c,'3px');kT(c,GL[g].toUpperCase(),X,yy,'bold',22,TEAL,'left');kLS(c,'0px');yy+=32;c.fillStyle='rgba(255,255,255,.18)';c.fillRect(X,yy-4,CW,2);yy+=6;
+   its.forEach(it=>{let ox=0;if(hasPh){kAvatar(c,it.pid&&pimg[it.pid],X,yy+1,17);ox=44}kT(c,it.n||'',X+ox+36,yy+3,'bold',26,TEAL,'center');kFit(c,it.name||'',X+ox+64,yy+3,CW-ox-70,'normal',28,'#fff','left');yy+=42});yy+=14});
+  ys[k]=yy});
+ y=Math.max(ys[0],ys[1])+16;
+ if(m.notes&&m.notes.trim()){kLS(c,'6px');kT(c,'INDICACIONES',540,y,'bold',30,TEAL,'center');kLS(c,'0px');y+=56;c.font='30px '+F;const ln=kWrap(c,m.notes,880);kRR(c,60,y,960,ln.length*40+44,20,'rgba(255,255,255,.08)');ln.forEach((l,i)=>kT(c,l,90,y+22+i*40,'normal',30,'#fff','left'));y+=ln.length*40+44+30}
+ const H=Math.max(1350,Math.ceil(y)+50),out=document.createElement('canvas');out.width=W;out.height=H;const g=out.getContext('2d');kBg(g,W,H);g.drawImage(T,0,0);return out}
+// ---------- análisis: diapositivas
+function sBase(m,label,ci,cj,compact){const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');kBg(c,1080,1350);c.textBaseline='top';
+ kLS(c,'8px');kT(c,label,540,38,'bold',26,TEAL,'center');kLS(c,'0px');
+ if(compact){const sc=score(m);kCrest(c,ci,nmOf(m,'h'),150,150,56,CH);kCrest(c,cj,nmOf(m,'a'),930,150,56,CA);c.textBaseline='middle';kFit(c,sc[0]+' - '+sc[1],540,150,420,'bold',90,'#fff','center');c.textBaseline='top';kFit(c,nmOf(m,'h'),150,222,260,'bold',26,'#fff','center');kFit(c,nmOf(m,'a'),930,222,260,'bold',26,'#fff','center')}
+ return[cv,c]}
+function sFoot(c,m,i,n){kT(c,[dlong(m.date),m.comp].filter(Boolean).join(' · '),50,1306,'normal',22,'#94a3b8','left');kT(c,(i+1)+'/'+n,1030,1306,'normal',22,'#94a3b8','right')}
+async function anSlides(m){
+ const [ci,cj]=await Promise.all([kLoad(crestOf(m,'h')),kLoad(crestOf(m,'a'))]);const sc=score(m),out=[];
+ const hasMap=m.goals.some(g=>g.pp);const N=hasMap?4:3;
+ // 1 resultado
+ {const [cv,c]=sBase(m,'ANÁLISIS DEL PARTIDO',ci,cj,false);let y=88;if(m.comp)kFit(c,m.comp,540,y,900,'normal',30,'#cbd5e1','center');
+  kCrest(c,ci,nmOf(m,'h'),210,290,120,CH);kCrest(c,cj,nmOf(m,'a'),870,290,120,CA);c.textBaseline='middle';kFit(c,sc[0]+' - '+sc[1],540,290,380,'bold',150,'#fff','center');c.textBaseline='top';
+  kFit(c,nmOf(m,'h'),210,432,420,'bold',44,'#fff','center');kFit(c,nmOf(m,'a'),870,432,420,'bold',44,'#fff','center');
+  const dt=[dlong(m.date),m.stadium].filter(Boolean).join(' · ');if(dt)kFit(c,dt,540,492,940,'normal',26,'#94a3b8','center');
+  let gy=[560,560];['h','a'].forEach((s,k)=>{const X=k?570:70,gl=goalsOf(m,s);let yy=gy[k];gl.slice(0,9).forEach(g=>{kBall(c,X+14,yy+17,13);const t=(g.min?g.min+"' ":'')+(g.who||'Gol')+(g.sit==='Penalti'?' (p)':'');kFit(c,t,X+40,yy,430,'bold',32,'#fff','left');yy+=46});if(gl.length>9){kT(c,'+'+(gl.length-9)+' más',X+40,yy,'normal',26,'#94a3b8','left');yy+=40}gy[k]=yy});
+  const ry=Math.max(gy[0],gy[1],700)+24;
+  if(m.resumen&&m.resumen.trim()){kLS(c,'6px');kT(c,'RESUMEN',540,ry,'bold',28,TEAL,'center');kLS(c,'0px');const bx=ry+50,bh=1290-bx;let fs=36,ln;do{c.font=fs+'px '+F;ln=kWrap(c,m.resumen,920);fs--}while(ln.length*(fs+1+12)>bh-50&&fs>18);fs++;c.font=fs+'px '+F;kRR(c,50,bx,980,Math.min(bh,ln.length*(fs+12)+56),22,'rgba(255,255,255,.08)');ln.forEach((l,i)=>kT(c,l,80,bx+26+i*(fs+12),'normal',fs,'#fff','left'))}
+  sFoot(c,m,0,N);out.push(cv)}
+ // 2 estadísticas
+ {const [cv,c]=sBase(m,'ESTADÍSTICAS',ci,cj,true);let y=290;const ps=m.st.pos||[];const a=nv(ps[0]),b=nv(ps[1]);
+  if(a!=null||b!=null){kT(c,'Posesión',540,y,'normal',30,'#e2e8f0','center');y+=46;const tot=(a||0)+(b||0)||1,w1=Math.max(40,980*(a||0)/tot);kRR(c,50,y,980,80,40,CA);kRR(c,50,y,Math.min(w1,940),80,40,CH);c.fillStyle=CH;c.fillRect(50+Math.min(w1,940)-40,y,40,80);
+   c.textBaseline='middle';kT(c,(ps[0]||'')+(String(ps[0]).includes('%')?'':' %'),82,y+42,'bold',38,'#fff','left');kT(c,(ps[1]||'')+(String(ps[1]).includes('%')?'':' %'),998,y+42,'bold',38,'#fff','right');c.textBaseline='top';y+=118}
+  STS.forEach(([k,l,better])=>{const v=m.st[k]||[];if((v[0]==null||v[0]==='')&&(v[1]==null||v[1]===''))return;
+   const x=nv(v[0]),z=nv(v[1]);let hl=0;if(x!=null&&z!=null&&x!==z)hl=(better==='h'?x>z:x<z)?1:2;
+   kT(c,l,540,y+12,'normal',30,'#e2e8f0','center');
+   [[v[0],70,'left',CH,hl===1],[v[1],1010,'right',CA,hl===2]].forEach(([t,px,al,col,on])=>{t=t==null?'':String(t);c.font='bold 36px '+F;const tw=c.measureText(t).width;if(on){const bx=al==='left'?px-22:px-tw-22;kRR(c,bx,y-2,tw+44,60,30,col)}kT(c,t,al==='left'?px:px,y+8,'bold',36,'#fff',al)});
+   y+=76});
+  sFoot(c,m,1,N);out.push(cv)}
+ // 3 claves (Eisenhower)
+ {const [cv,c]=sBase(m,'CLAVES DEL PARTIDO',ci,cj,true);const e=m.eis||{};const Q=[[50,300,'#16a34a','LOS 2 MEJORES',nmOf(m,'h'),[e.h1,e.h2],ci,CH],[550,300,'#2563eb','LOS 2 MEJORES',nmOf(m,'a'),[e.a1,e.a2],cj,CA],[50,810,'#d97706','EL ÁRBITRO',e.arb||'',[e.arbn],null,''],[550,810,'#dc2626','EL BLUF DEL PARTIDO','',[e.bluf],null,'']];
+  Q.forEach(([x,y,col,t,sub,lines,img,cc])=>{kRR(c,x,y,480,480,26,col+'33');kRR(c,x,y,480,92,26,col);c.fillStyle=col;c.fillRect(x,y+60,480,32);kLS(c,'2px');kT(c,t,x+240,y+16,'bold',28,'#fff','center');kLS(c,'0px');if(sub)kFit(c,sub,x+240,y+52,430,'normal',26,'#fff','center');
+   let yy=y+116;lines.forEach((l,i)=>{if(!l||!String(l).trim())return;c.font='bold 34px '+F;const txt=(lines.length===2&&t.startsWith('LOS')?(i+1)+'. ':'')+l;const ln=kWrap(c,txt,420);ln.slice(0,6).forEach(q=>{kT(c,q,x+30,yy,'bold',34,'#fff','left');yy+=44});yy+=10})});
+  sFoot(c,m,2,N);out.push(cv)}
+ // 4 mapa de goles
+ if(hasMap){const [cv,c]=sBase(m,'MAPA DE GOLES',ci,cj,true);const px=50,py=300,pw=980,ph=pitch(c,px,py,pw,'#c3cbd3','#f3f5f8');
+  m.goals.filter(g=>g.pp).forEach(g=>{const X=px+g.pp.x*pw,Y=py+g.pp.y*ph;c.beginPath();c.arc(X,Y,20,0,7);c.fillStyle=g.side==='h'?CH:CA;c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();c.textBaseline='middle';kT(c,(g.min||'').replace(/\+.*/,''),X,Y+1,'bold',18,'#fff','center');c.textBaseline='top'});
+  let yy=py+ph+36;['h','a'].forEach((s,k)=>{const X=k?560:60;let y2=yy;kT(c,nmOf(m,s),X,y2,'bold',28,s==='h'?CH:CA,'left');y2+=42;goalsOf(m,s).slice(0,6).forEach(g=>{const d=[g.tipo,g.sit,g.xg?'xG '+g.xg:''].filter(Boolean).join(' · ');kFit(c,(g.min?g.min+"' ":'')+(g.who||'Gol'),X,y2,440,'bold',28,'#fff','left');kFit(c,d,X,y2+32,440,'normal',20,'#94a3b8','left');y2+=70})});
+  sFoot(c,m,3,N);out.push(cv)}
+ return out}
+// ---------- vista previa en pantalla
+function refreshPrev(){clearTimeout(tmr);tmr=setTimeout(async()=>{const t=++tok,m=cur();
+ if(view==='pv'){const cv=await pvDraw(m);if(t!==tok)return;const d=document.getElementById('pvc');if(d){d.width=cv.width;d.height=cv.height;d.getContext('2d').drawImage(cv,0,0)}}
+ else if(view==='an'){const sl=await anSlides(m);if(t!==tok)return;const w=document.getElementById('answ');if(w){w.innerHTML=sl.map((_,i)=>'<canvas id="ans'+i+'" width="1080" height="1350"></canvas>').join('');sl.forEach((cv,i)=>document.getElementById('ans'+i).getContext('2d').drawImage(cv,0,0))}}},350)}
+function pvSum(m){const el=document.getElementById('pvsum');if(!el)return;const t=[m.p1,m.pX,m.p2].reduce((a,v)=>a+(nv(v)||0),0);el.textContent=t&&Math.round(t)!==100?'Las tres valoraciones suman '+Math.round(t)+'% (deberían sumar 100%).':''}
+function hydrateV(){document.querySelectorAll('video[data-pmv]').forEach(async v=>{const b=await mediaGet('pm:'+v.dataset.pmv);if(b)v.src=URL.createObjectURL(b);else{const p=document.createElement('p');p.style.cssText='font-size:12px;opacity:.7;margin:0';p.textContent='El vídeo no está en este dispositivo (las copias de seguridad no incluyen vídeos).';v.replaceWith(p)}})}
+function after(m){pvSum(m);drawGoalCanvases(m);hydrateV();refreshPrev()}
+function pmRender(a,back){if(view!=='pv'&&view!=='an')return false;const m=cur();
+ a.innerHTML=back+'<div class="pm">'+(view==='pv'?pvHtml(m):anHtml(m))+'</div><datalist id="dpl">'+cp().map(p=>'<option value="'+esc(p.name)+'">').join('')+'</datalist>';after(m);return true}
+// ---------- exportar / compartir
+const toFile=async(cv,name)=>{const b=await new Promise(r=>cv.toBlob(r,'image/png'));return new File([b],name,{type:'image/png'})};
+async function shareFiles(files,title,text){
+ try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title,text:text||undefined});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+ const urls=files.map(f=>URL.createObjectURL(f));
+ $('#mbox').innerHTML='<div class="bar"><b>'+esc(title)+'</b><button class="btn s" data-act="close">Cerrar</button></div><p>Tu navegador no permite compartir directamente. Descarga los archivos o mantén pulsada la imagen y elige "Guardar imagen".</p>'+files.map((f,i)=>'<p>'+(f.type.indexOf('image')===0?'<img src="'+urls[i]+'" style="width:100%;border-radius:8px"><br>':'')+'<a class="btn s" href="'+urls[i]+'" download="'+esc(f.name)+'">Descargar '+esc(f.name)+'</a></p>').join('');
+ $('#modal').style.display='flex';return false}
+async function vidFile(m){if(!m.vid||m.vid.kind!=='file')return null;const b=await mediaGet('pm:'+m.id);return b?new File([b],m.vid.name||'video.mp4',{type:b.type||'video/mp4'}):null}
+async function anExport(){const m=cur(),sl=await anSlides(m),files=[];for(let i=0;i<sl.length;i++)files.push(await toFile(sl[i],'analisis_'+slug(m)+'_'+(i+1)+'.png'));
+ const vf=await vidFile(m),txt=m.vid&&m.vid.kind==='url'?'Vídeo: '+m.vid.url:'';
+ if(vf){const all=files.concat([vf]);try{if(navigator.canShare&&navigator.canShare({files:all})){await navigator.share({files:all,title:'Análisis del partido',text:txt||undefined});return}}catch(e){if(e&&e.name==='AbortError')return}bkMsg('No se pueden enviar imágenes y vídeo a la vez desde aquí: se comparten las imágenes; el vídeo, con "Compartir vídeo".')}
+ await shareFiles(files,'Análisis del partido',txt)}
+// ---------- eventos
+const addConv=(m,s,it)=>{m.conv[s].push(it);save()};
+document.addEventListener('click',async e=>{
+ const cvp=e.target.id==='gcp'||e.target.id==='gcg';
+ if(cvp&&ED_OK()){const m=cur(),g=m.goals.find(x=>x.id===SELG);if(!g)return;const r=e.target.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+  if(e.target.id==='gcp'){const h=68*540/105,y0=(350-h)/2;g.pp={x:Math.max(0,Math.min(1,fx)),y:Math.max(0,Math.min(1,(fy*350-y0)/h))}}else{g.gp={x:Math.max(0,Math.min(1,(fx*300-20)/260)),y:Math.max(0,Math.min(1,(fy*130-10)/110))}}
+  save();drawGoalCanvases(m);refreshPrev();return}
+ const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,d=t.dataset;if(view!=='pv'&&view!=='an')return;const m=cur();
+ if(a==='pmnew'){const n=blankM();L().push(n);PM=n.id;SELG=null;save();render()}
+ else if(a==='pmdup'){const n=JSON.parse(JSON.stringify(m));n.id=uid();n.vid=null;n.goals.forEach(g=>g.id=uid());L().push(n);PM=n.id;SELG=null;save();render()}
+ else if(a==='pmdel'){if(confirm('¿Eliminar este partido?')){S.pm=L().filter(x=>x.id!==m.id);mediaDel('pm:'+m.id);PM=null;SELG=null;save();render()}}
+ else if(a==='cvadd'){const s=d.side,n=document.getElementById('cvn_'+s),t2=document.getElementById('cvt_'+s),g=document.getElementById('cvg_'+s);if(!t2.value.trim())return;addConv(m,s,{pid:'',n:n.value.trim(),name:t2.value.trim(),g:g.value});render()}
+ else if(a==='cvall'){const s=d.side,used=new Set(m.conv[s].map(i=>i.pid));cp().filter(p=>!used.has(p.id)).forEach(p=>m.conv[s].push({pid:p.id,n:p.num||'',name:p.name,g:posGroup(p.pos)}));save();render()}
+ else if(a==='cvdel'){m.conv[d.side].splice(+d.i,1);save();render()}
+ else if(a==='pvexp'){const cv=await pvDraw(m);await shareFiles([await toFile(cv,'previa_'+slug(m)+'.png')],'Previa del partido')}
+ else if(a==='anexp')anExport();
+ else if(a==='vsh'){const f=await vidFile(m);if(f)await shareFiles([f],'Vídeo del partido');else if(m.vid&&m.vid.kind==='url')await shareFiles([],'')}
+ else if(a==='gadd'){const g={id:uid(),side:d.side,min:'',who:'',tipo:'Pie derecho',sit:'Jugada regular',xg:'',xgot:'',pp:null,gp:null};m.goals.push(g);SELG=g.id;save();render()}
+ else if(a==='gsel'){SELG=d.id;render()}
+ else if(a==='gdel'){m.goals=m.goals.filter(x=>x.id!==d.id);SELG=null;save();render()}
+ else if(a==='pvdel'){if(confirm('¿Quitar el vídeo?')){mediaDel('pm:'+m.id);m.vid=null;save();render()}}
+ else if(a==='pvurl'){const u=prompt('Pega el enlace del vídeo (YouTube, Vimeo, Drive…)');if(u&&/^https?:\/\//i.test(u.trim())){m.vid={kind:'url',url:u.trim()};save();render()}else if(u)alert('El enlace debe empezar por http:// o https://')}});
+const ED_OK=()=>view==='an';
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(view!=='pv'&&view!=='an')return;const m=cur();
+ if(d.pm){setP(m,d.pm,t.value);save();pvSum(m);refreshPrev()}
+ else if(d.cv){const[s,i,f]=d.cv.split('|');m.conv[s][+i][f]=t.value;save();refreshPrev()}
+ else if(d.st){const[k,i]=d.st.split('|');(m.st[k]=m.st[k]||['',''])[+i]=t.value;save();refreshPrev()}
+ else if(d.g){const g=m.goals.find(x=>x.id===SELG);if(g){g[d.g]=t.value;save();if(d.g==='min'||d.g==='who'){['h','a'].forEach(s=>{const el=document.getElementById('gls_'+s);if(el)el.innerHTML=goalsList(m,s)})}refreshPrev()}}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.pimg&&t.files[0]){const f=t.files[0],p=S.players.find(x=>x.id===d.pimg);if(p)rs(f,160,'image/jpeg',u=>{p.img=u;save();render()},true);return}
+ if(view!=='pv'&&view!=='an')return;const m=cur();
+ if(t.id==='pmsel'){PM=t.value;SELG=null;render()}
+ else if(d.pm&&t.tagName==='SELECT'){setP(m,d.pm,t.value);save();render()}
+ else if(t.id==='pmcal'&&t.value){const x=CO().matches.find(q=>q.id===t.value);if(x){m.h.name=tnm(x.home);m.a.name=tnm(x.away);m.date=x.date||'';m.time=x.time||'';m.comp='Jornada '+x.round;save();render()}}
+ else if(d.cvadd&&t.value){const p=S.players.find(x=>x.id===t.value);if(p){addConv(m,d.cvadd,{pid:p.id,n:p.num||'',name:p.name,g:posGroup(p.pos)});render()}}
+ else if(d.cv&&t.tagName==='SELECT'){const[s,i,f]=d.cv.split('|');m.conv[s][+i][f]=t.value;save();render()}
+ else if(d.g&&t.tagName==='SELECT'){const g=m.goals.find(x=>x.id===SELG);if(g){g[d.g]=t.value;save();refreshPrev()}}
+ else if(d.crest&&t.files[0]){const nm=nz(m[d.crest].name);if(!nm){alert('Escribe primero el nombre del equipo para guardar su escudo.');t.value='';return}rs(t.files[0],240,'image/png',u=>{CR()[nm]=u;save();render()},false)}
+ else if(d.pmvin&&t.files[0]){const f=t.files[0];t.value='';if(f.size>100*1048576)return alert('El vídeo pesa '+Math.round(f.size/1048576)+' MB. El máximo es 100 MB: recórtalo o usa un enlace.');
+  mediaPut('pm:'+m.id,f).then(()=>{m.vid={kind:'file',name:f.name,size:f.size};save();render();bkMsg('Vídeo guardado')}).catch(()=>alert('No se pudo guardar el vídeo en este dispositivo (¿falta espacio?).'))}});
+window.pmRender=pmRender;
+})();
 
 async function exportBk(){
  const json=JSON.stringify(S),base='copia_entrenamientos_'+today();let err='';
