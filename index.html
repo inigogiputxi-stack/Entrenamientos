@@ -536,8 +536,8 @@ const posGroup=p=>{const s=nz(p);if(!s||s==='-')return '';
  return ''};
 const L=()=>S.pm||(S.pm=[]),CR=()=>S.crests||(S.crests={});
 let PM=null,SELG=null,tmr=0,tok=0;
-const blankM=()=>({id:uid(),comp:'',date:'',time:'',stadium:'',wt:'',wmax:'',wmin:'',ours:'h',h:{name:''},a:{name:''},conv:{h:[],a:[]},notes:'',p1:'',pX:'',p2:'',gh:'',ga:'',resumen:'',st:{},ev:[],eis:{},vid:null});
-const migrate=m=>{if(!m.ev){m.ev=(m.goals||[]).map(g=>Object.assign({t:'gol',n:''},g));delete m.goals}return m};
+const blankM=()=>({id:uid(),comp:'',date:'',time:'',stadium:'',wt:'',wmax:'',wmin:'',ours:'h',h:{name:''},a:{name:''},conv:{h:[],a:[]},notes:'',sysStart:'',sysAttack:'',sysDefense:'',buildUp:'',attackBlock:'',pressing:'',defense:'',abpAttack:'',abpDefense:'',individualNotes:'',p1:'',pX:'',p2:'',gh:'',ga:'',resumen:'',st:{},ev:[],eis:{},vid:null});
+const migrate=m=>{if(!m.ev){m.ev=(m.goals||[]).map(g=>Object.assign({t:'gol',n:''},g));delete m.goals}['sysStart','sysAttack','sysDefense','buildUp','attackBlock','pressing','defense','abpAttack','abpDefense','individualNotes'].forEach(k=>{if(m[k]==null)m[k]=''});return m};
 const cur=()=>{let m=L().find(x=>x.id===PM);if(!m){m=L()[L().length-1];if(!m){m=blankM();L().push(m);save()}PM=m.id}return migrate(m)};
 const nmOf=(m,s)=>((m[s]&&m[s].name)||'').trim()||(s==='h'?'Local':'Visitante');
 const crestOf=(m,s)=>CR()[nz(m[s].name)]||'';
@@ -593,7 +593,16 @@ function pvHtml(m){const I=II(m),cal=CO().matches.slice().sort((x,y)=>x.round-y.
  '<div class="card"><b>Equipos</b><div class="f2"><div><label class="f1">Local'+I('h.name','Nombre del equipo local')+'</label>'+crestBox(m,'h')+'</div><div><label class="f1">Visitante'+I('a.name','Nombre del equipo visitante')+'</label>'+crestBox(m,'a')+'</div></div></div>'+
  convHtml(m,'h')+convHtml(m,'a')+xiCard(m)+
  '<div class="card"><b>Valoración 1X2 (%)</b><div class="f3"><label class="f1">1 · Local'+I('p1','%','number','min="0" max="100"')+'</label><label class="f1">X · Empate'+I('pX','%','number','min="0" max="100"')+'</label><label class="f1">2 · Visitante'+I('p2','%','number','min="0" max="100"')+'</label></div><small id="pvsum"></small></div>'+
- '<div class="card"><b>Indicaciones</b><textarea data-pm="notes" placeholder="Claves, objetivos, consignas…">'+esc(m.notes)+'</textarea></div>'+
+ '<div class="card"><b>Sistemas de juego</b><div class="f3"><label class="f1">Sistema inicial'+I('sysStart','Ej.: 4-3-3')+'</label><label class="f1">Sistema ofensivo'+I('sysAttack','Ej.: 3-2-5')+'</label><label class="f1">Sistema defensivo'+I('sysDefense','Ej.: 4-4-2')+'</label></div></div>'+
+ '<div class="card"><b>Instrucciones tácticas</b>'+
+ '<label class="f1">Inicio de juego y salida de balón<textarea data-pm="buildUp" placeholder="Cómo iniciar, apoyos, alturas, superioridades…">'+esc(m.buildUp)+'</textarea></label>'+
+ '<label class="f1">Ataque al bloque rival<textarea data-pm="attackBlock" placeholder="Cómo progresar, ocupar espacios, amplitud, profundidad…">'+esc(m.attackBlock)+'</textarea></label>'+
+ '<label class="f1">Presión tras pérdida y presión organizada<textarea data-pm="pressing" placeholder="Altura, desencadenantes, referencias y coberturas…">'+esc(m.pressing)+'</textarea></label>'+
+ '<label class="f1">Organización defensiva<textarea data-pm="defense" placeholder="Bloque, basculaciones, vigilancias y repliegue…">'+esc(m.defense)+'</textarea></label></div>'+
+ '<div class="card"><b>Balón parado</b><label class="f1">ABP ofensiva<textarea data-pm="abpAttack" placeholder="Córners, faltas, saques de banda…">'+esc(m.abpAttack)+'</textarea></label>'+
+ '<label class="f1">ABP defensiva<textarea data-pm="abpDefense" placeholder="Marcajes, zonas, rechaces y transiciones…">'+esc(m.abpDefense)+'</textarea></label></div>'+
+ '<div class="card"><b>Responsabilidades individuales</b><textarea data-pm="individualNotes" placeholder="Jugador y responsabilidad concreta…">'+esc(m.individualNotes)+'</textarea></div>'+
+ '<div class="card"><b>Notas generales</b><textarea data-pm="notes" placeholder="Otras claves y objetivos…">'+esc(m.notes)+'</textarea></div>'+
  '<div class="card"><b>Vista previa (carrusel)</b><div class="pmstrip" id="pvw"></div><div class="bar" style="margin-top:10px"><button class="btn" data-act="pvexp">Exportar PNG</button></div></div>'}
 function evChip(e){const t=e.t==='sub'?'<span style="color:#16a34a">'+esc(e.n)+'</span>/<span style="color:#dc2626">'+esc(e.n2)+'</span>':esc(e.n||'');return '<button class="gchip'+(e.id===SELG?' on':'')+'" data-act="gsel" data-id="'+e.id+'" title="'+esc(EVT[e.t][0])+'">'+EIC[e.t]+' '+esc(e.min||'?')+"' "+t+'</button>'}
 function evList(m,s){const l=evsOf(m,s);return l.length?l.map(evChip).join(''):'<small>Sin eventos.</small>'}
