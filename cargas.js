@@ -104,7 +104,42 @@ function lcDecorate(){if(typeof view==='undefined')return;if(view==='pl'){const 
 const style=document.createElement('style');style.textContent='.lc-badge{display:inline-block;color:#fff;font-size:11px;font-weight:700;line-height:1.35;padding:3px 7px;border-radius:20px;white-space:nowrap;margin:2px 0}.lc-prev{grid-column:1/-1}.lc-help{font-size:13px;opacity:.8}.lc-table{min-width:680px}.lc-table th,.lc-table td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--bd)}.lc-small{width:74px;min-width:64px}.lc-table input[type=checkbox]{width:20px;height:20px}.lc-cell{min-width:130px}';document.head.appendChild(style);
 const oldRender=render;render=function(){if(view==='cg'){renderLoads();return}oldRender();lcDecorate()};
 const oldSave=save;save=function(){oldSave();lcDecorate()};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(a==='lc-new'){lcNew()}else if(a==='lc-edit'){LC_EDIT=t.dataset.id;render()}else if(a==='lc-list'){LC_EDIT=null;render()}else if(a==='lc-save'){save();alert('Actividad guardada. Los indicadores se han actualizado.');LC_EDIT=null;render()}else if(a==='lc-delete'){const id=t.dataset.id;if(confirm('¿Eliminar este registro de cargas?')){S.loadActivities=S.loadActivities.filter(x=>x.id!==id);LC_EDIT=null;save();render()}}});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t)return;
+  const a=t.dataset.act;
+
+  if(a==='lc-new'){
+    lcNew();
+  }else if(a==='lc-edit'){
+    LC_EDIT=t.dataset.id;
+    render();
+  }else if(a==='lc-list'){
+    LC_EDIT=null;
+    render();
+  }else if(a==='lc-save'){
+    save();
+    alert('Actividad guardada. Los indicadores se han actualizado.');
+    LC_EDIT=null;
+    render();
+  }else if(a==='lc-delete'){
+    const id=t.dataset.id;
+    if(confirm('¿Eliminar este registro de cargas?')){
+      S.loadActivities=S.loadActivities.filter(x=>x.id!==id);
+      LC_EDIT=null;
+      save();
+      render();
+    }
+  }else if(a==='lc-delete-day'){
+    const date=t.dataset.date;
+    const matches=S.loadActivities.filter(x=>x.date===date);
+    if(matches.length&&confirm('Vas a eliminar todas las actividades del '+lcDate(date)+'. Se eliminarán '+matches.length+' actividades y todos sus registros individuales. ¿Continuar?')){
+      S.loadActivities=S.loadActivities.filter(x=>x.date!==date);
+      save();
+      render();
+    }
+  }
+});
 document.addEventListener('change',e=>{const t=e.target;if(view!=='cg')return;const a=LC_EDIT&&lcGet(LC_EDIT);if(!a)return;if(t.hasAttribute('data-lcsource')){lcSourceChange(a,t.value);save();render();return}if(t.dataset.lcmeta){a[t.dataset.lcmeta]=t.value;save();return}if(t.dataset.lcentry){const [pid,field]=t.dataset.lcentry.split('|');let en=a.entries.find(x=>x.playerId===pid);if(!en){en={playerId:pid,participated:false,minutes:'',rpe:'',reason:''};a.entries.push(en)}en[field]=field==='participated'?t.checked:t.value;if(field==='participated'&&!en.participated){en.minutes='';en.rpe=''}const row=t.closest('tr');if(row){row.querySelectorAll('[data-lcentry]').forEach(el=>{const f=el.dataset.lcentry.split('|')[1];if(f==='minutes'||f==='rpe')el.disabled=!en.participated;if(f==='reason')el.disabled=!!en.participated;if(f==='minutes'&&!en.participated)el.value='';if(f==='rpe'&&!en.participated)el.value=''})}const load=(en.participated&&lcNum(en.minutes)!=null&&lcNum(en.rpe)!=null)?lcNum(en.minutes)*lcNum(en.rpe):0;const out=document.querySelector('[data-lcload="'+pid+'"]');if(out)out.textContent=load.toFixed(0);const badge=row&&row.querySelector('.lc-badge');if(badge)badge.outerHTML=lcBadge(pid);save()}});
 // Añade acceso al módulo y las insignias en plantilla/previa sin alterar los módulos existentes.
 const homeRender=render;render=function(){homeRender();if(view==='home'){const h=document.querySelector('.home');if(h&&!h.querySelector('[data-v="cg"]')){const b=document.createElement('button');b.dataset.act='go';b.dataset.v='cg';b.textContent='13 · Control de cargas';h.appendChild(b)}}else lcDecorate()};
