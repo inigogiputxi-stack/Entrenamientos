@@ -1,905 +1,728 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Previa de Partido · Planteamiento y ABP</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pizarra Táctica · Plantilla, Previa y ABP</title>
   <style>
     :root {
-      --bg: #07111f;
-      --bg2: #0c192c;
-      --panel: #11223b;
-      --panel-alt: #0d1b30;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #eef4ff;
-      --muted: #9fb3cf;
-      --accent: #2563eb;
-      --accent-soft: #60a5fa;
-      --danger: #991b1b;
-      --green: #16a34a;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #0e1116;
+      --panel: #161b22;
+      --panel-2: #1f2630;
+      --border: #2d3746;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #2ea043;
+      --danger: #da3633;
+      --pitch: #1b6b3a;
+      --pitch-dark: #15562e;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #122847 0%, var(--bg) 55%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
     }
-
-    .app-shell {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 14px;
-    }
-
-    /* Top Bar */
-    .topbar {
+    header {
       display: flex;
       flex-wrap: wrap;
+      gap: 12px;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: rgba(12, 25, 44, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      backdrop-filter: blur(8px);
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .topbar-title { font-weight: 800; font-size: 15px; letter-spacing: 0.03em; }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #091322;
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn, button, select, input, textarea {
+      font: inherit;
       color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.is-active { background: var(--accent); border-color: var(--accent-soft); }
-    .btn-a0 {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      background: #0e223d;
-      color: #bae6fd;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Apartado 0 */
-    .a0-wrap {
-      background: var(--bg2);
-      color: var(--text);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .a0-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .a0-badge { font-size: 11px; letter-spacing: .08em; color: #7dd3fc; font-weight: 700; }
-    .a0-title { margin: 2px 0; font-size: 20px; }
-    .a0-sub { margin: 0; font-size: 13px; color: var(--muted); }
-    .a0-actions, .a0-row-btns { display: flex; gap: 8px; align-items: center; }
-    .a0-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .a0-kits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 720px) {
-      .a0-grid, .a0-kits-grid { grid-template-columns: 1fr; }
-    }
-    .a0-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .a0-club-card { display: flex; gap: 12px; align-items: center; }
-    .a0-crest-box {
-      width: 76px; height: 76px; border-radius: 12px; background: rgba(0,0,0,.25);
-      border: 1px dashed var(--border); display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
-    }
-    .a0-crest-img { width: 100%; height: 100%; object-fit: contain; display: none; }
-    .a0-club-fields { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-    .a0-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .a0-input {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid var(--border); background: #091322; color: var(--text); font-size: 14px;
-    }
-    .a0-segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .a0-seg-btn {
-      padding: 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: #091322; color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .a0-seg-btn.is-active { background: var(--accent); border-color: var(--accent-soft); }
-    .a0-status { margin: 8px 0 0; font-size: 12px; color: #86efac; min-height: 16px; }
-    .a0-kit-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .a0-pill {
-      display: none; font-size: 11px; padding: 2px 8px; border-radius: 999px;
-      background: #1d4ed8; color: #fff; font-weight: 700;
-    }
-    .a0-kit-card.is-active .a0-pill { display: inline-block; }
-    .a0-kit-card.is-active { border-color: var(--accent-soft); }
-    .a0-kit-preview {
-      height: 130px; border-radius: 10px; background: rgba(0,0,0,.25);
-      border: 1px dashed var(--border); display: grid; place-items: center; margin-bottom: 10px; overflow: hidden;
-    }
-    .a0-kit-preview img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
-    .a0-placeholder { font-size: 12px; color: var(--muted); }
-    .a0-btn {
-      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-      font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; justify-content: center; align-items: center;
-    }
-    .a0-btn-primary { background: var(--accent); color: #fff; border-color: transparent; }
-    .a0-btn-ghost { background: #091322; color: var(--text); }
-    .a0-btn-danger { background: rgba(153,27,27,.35); color: #fecaca; }
-    .a0-full { flex: 1; }
-
-    /* Match Header */
-    .match-hero {
-      background: linear-gradient(180deg, #132846 0%, #0d1c31 100%);
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      text-align: center;
+      border-radius: 8px;
+      padding: 8px 12px;
     }
-    .match-meta { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
-    .match-title { margin: 4px 0 14px; font-size: 26px; letter-spacing: 0.04em; }
-    .match-versus {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 14px;
-      background: rgba(7, 17, 31, 0.55);
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #586a82; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-danger { background: #3b1719; border-color: var(--danger); }
+    main { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 12px;
     }
-    .team-side { display: flex; align-items: center; gap: 12px; }
-    .team-side.right { justify-content: flex-end; text-align: right; }
-    .team-crest {
-      width: 52px; height: 52px; border-radius: 10px; object-fit: contain;
-      background: rgba(255,255,255,0.06); padding: 4px; border: 1px solid var(--border);
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: middle;
     }
-    .team-name { font-size: 18px; font-weight: 800; }
-    .team-cond { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .vs-badge {
-      padding: 6px 12px; border-radius: 8px; background: #1e3a5f;
-      font-weight: 800; font-size: 13px; letter-spacing: 0.08em;
+    .avatar-mini {
+      width: 36px; height: 36px; border-radius: 50%;
+      object-fit: cover; background: var(--panel-2);
+      display: grid; place-items: center; font-weight: 700; font-size: 0.8rem;
+      border: 1px solid var(--border);
     }
-    .match-controls {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
-      font-size: 12px; color: var(--muted);
-    }
-    .pill-select {
-      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: #091322; color: var(--text); font-size: 12px; font-weight: 700;
-    }
-
-    /* Info Strip */
-    .info-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    @media (max-width: 720px) { .info-strip { grid-template-columns: repeat(2, 1fr); } }
-    .info-box {
-      background: rgba(7, 17, 31, 0.55); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; text-align: center;
-    }
-    .info-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .info-value { font-size: 15px; font-weight: 800; margin-top: 2px; }
-
-    /* Views */
-    .view-panel { display: none; }
-    .view-panel.is-active { display: block; }
-
-    /* Planteamiento Layout */
-    .plan-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
-    @media (max-width: 860px) { .plan-grid { grid-template-columns: 1fr; } }
-    .panel-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-    }
-    .panel-card h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
-
-    /* Pitch */
     .pitch {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 4.4;
-      background: linear-gradient(180deg, #132a46 0%, #0f2238 100%);
-      border: 2px solid rgba(255,255,255,0.28);
-      border-radius: 10px;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
       overflow: hidden;
-    }
-    .pitch.abp-pitch {
-      background: linear-gradient(180deg, #1f6b3a 0%, #154e29 100%);
-      aspect-ratio: 4 / 3.4;
+      border: 2px solid rgba(255,255,255,0.35);
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pitch) 0 10%,
+        var(--pitch-dark) 10% 20%
+      );
     }
     .pitch::before {
       content: "";
       position: absolute;
-      inset: 50% 0 auto 0;
-      border-top: 1px solid rgba(255,255,255,0.22);
+      inset: 5%;
+      border: 2px solid rgba(255,255,255,0.45);
+      pointer-events: none;
     }
-    .pitch-box-top, .pitch-box-bottom {
-      position: absolute; left: 22%; right: 22%; height: 18%;
-      border: 1px solid rgba(255,255,255,0.26);
+    .pitch::after {
+      content: "";
+      position: absolute;
+      top: 5%; bottom: 5%; left: 50%;
+      width: 2px;
+      background: rgba(255,255,255,0.45);
+      pointer-events: none;
     }
-    .pitch-box-top { top: 0; border-top: none; }
-    .pitch-box-bottom { bottom: 0; border-bottom: none; }
-    .pitch-circle {
-      position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1;
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .player-dot {
+    .player-node {
       position: absolute;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      text-align: center;
+      gap: 4px;
+      z-index: 2;
+      user-select: none;
     }
-    .player-avatar {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: #1e3a5f; border: 2px solid #93c5fd;
-      display: grid; place-items: center; font-weight: 800; font-size: 14px;
-      position: relative;
+    .face-circle {
+      width: 54px; height: 54px; border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      background: #111827;
+      display: grid; place-items: center;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
     }
-    .player-dorsal {
-      position: absolute; right: -4px; bottom: -2px;
-      background: #0ea5e9; color: #051324; font-size: 10px; font-weight: 900;
-      border-radius: 999px; padding: 1px 5px;
-    }
-    .player-name {
-      font-size: 11px; font-weight: 700; color: #fff;
-      background: rgba(7, 17, 31, 0.78); padding: 1px 6px; border-radius: 4px;
+    .badge-dark {
+      background: rgba(14,17,22,0.9);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
       white-space: nowrap;
     }
-
-    .bench-strip {
-      margin-top: 10px; background: var(--panel-alt); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; font-size: 12px; color: var(--muted);
+    .kit-box {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1.05rem;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
-
-    /* Principles */
-    .principles-stack { display: flex; flex-direction: column; gap: 10px; }
-    .principle-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-    .principle-list li {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(7, 17, 31, 0.55); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 600;
+    .kit-gk-black {
+      background: #0b0d10 !important;
+      border-color: #cbd5e1;
     }
-    .p-num {
-      width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center;
-      font-size: 11px; font-weight: 800; flex-shrink: 0; color: #fff;
+    .bench-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
     }
-    .p-blue { background: #2563eb; }
-    .p-green { background: #16a34a; }
-    .p-red { background: #dc2626; }
-    .p-amber { background: #d97706; }
-
-    /* ABP Grid */
-    .abp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 860px) { .abp-grid { grid-template-columns: 1fr; } }
-    .abp-notes { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: #dbeafe; line-height: 1.5; }
-    .notes-box { margin-top: 14px; }
-    .notes-box ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .bench-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; margin-bottom: 10px;
+    }
+    .canvas-wrap { position: relative; }
+    canvas.abp-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .instr-list { display: flex; flex-direction: column; gap: 8px; }
+    .instr-row { display: flex; gap: 6px; align-items: center; }
+    .instr-row input { flex: 1; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Barra superior -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="topbar-title">PREVIA DE PARTIDO</span>
-        <nav class="nav-tabs" aria-label="Vistas">
-          <button type="button" class="tab-btn is-active" data-view="plan">Planteamiento</button>
-          <button type="button" class="tab-btn" data-view="abp">Disposiciones y ABP</button>
-        </nav>
-      </div>
-      <button type="button" class="btn-a0" onclick="toggleApartado0()">⚙️ Club y Equipaciones</button>
-    </header>
+  <header>
+    <div class="tabs">
+      <button class="tab-btn active" data-view="plantilla">Plantilla</button>
+      <button class="tab-btn" data-view="previa">Previa</button>
+      <button class="tab-btn" data-view="abp">ABP</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="btnExport">Exportar JSON</button>
+      <label class="tab-btn" style="cursor:pointer;">
+        Importar JSON <input id="fileImport" type="file" accept="application/json" hidden />
+      </label>
+      <button id="btnReset" class="btn-danger">Reset</button>
+    </div>
+  </header>
 
-    <!-- APARTADO 0 · CLUB Y EQUIPACIONES (oculto hasta pulsar el botón) -->
-    <section id="apartado-0-club" class="a0-wrap" hidden aria-label="Configuración inicial del club">
-      <header class="a0-head">
-        <div>
-          <span class="a0-badge">0 · CONFIGURACIÓN INICIAL</span>
-          <h2 class="a0-title">Club y Equipaciones</h2>
-          <p class="a0-sub">Solo se configura al inicio o cuando cambies de club o camiseta. Se guarda en el dispositivo.</p>
+  <main>
+    <!-- PLANTILLA -->
+    <section id="view-plantilla" class="view active">
+      <div class="card">
+        <h2>Plantilla (Fuente única de verdad)</h2>
+        <p class="muted">Los cambios de foto, nombre, dorsal, rol o camiseta se reflejan al instante en Previa y ABP.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cara</th>
+                <th>Foto</th>
+                <th>Nombre</th>
+                <th>Dorsal</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Camiseta</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="squadBody"></tbody>
+          </table>
         </div>
-        <div class="a0-actions">
-          <button type="button" id="a0-export-json" class="a0-btn a0-btn-ghost">Exportar</button>
-          <label class="a0-btn a0-btn-ghost">
-            Importar
-            <input type="file" id="a0-import-json" accept="application/json" hidden>
-          </label>
+        <div style="margin-top:12px;">
+          <button id="btnAddPlayer">+ Añadir jugador</button>
         </div>
-      </header>
-
-      <div class="a0-grid">
-        <div class="a0-card a0-club-card">
-          <div class="a0-crest-box">
-            <img id="a0-crest-preview" alt="Escudo del club" class="a0-crest-img">
-            <span id="a0-crest-placeholder" class="a0-placeholder">Sin escudo</span>
-          </div>
-          <div class="a0-club-fields">
-            <label class="a0-label" for="a0-club-name">Nombre del club</label>
-            <input type="text" id="a0-club-name" class="a0-input" placeholder="Ej. Real Sociedad" maxlength="60">
-            <div class="a0-row-btns">
-              <label class="a0-btn a0-btn-primary">
-                Subir escudo (PNG)
-                <input type="file" id="a0-crest-input" accept="image/png,image/webp,image/jpeg" hidden>
-              </label>
-              <button type="button" id="a0-crest-clear" class="a0-btn a0-btn-danger">Quitar</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="a0-card a0-active-card">
-          <div class="a0-label">Equipación activa en ABP y Previa</div>
-          <div class="a0-segmented" role="group" aria-label="Equipación activa">
-            <button type="button" class="a0-seg-btn" data-kit="kit1">1.ª</button>
-            <button type="button" class="a0-seg-btn" data-kit="kit2">2.ª</button>
-            <button type="button" class="a0-seg-btn" data-kit="kit3">3.ª</button>
-          </div>
-          <p id="a0-status" class="a0-status">Listo.</p>
-        </div>
-      </div>
-
-      <div class="a0-kits-grid">
-        <article class="a0-card a0-kit-card" data-kit-card="kit1">
-          <div class="a0-kit-top">
-            <strong>1.ª equipación</strong>
-            <span class="a0-pill" data-active-pill="kit1">Activa</span>
-          </div>
-          <div class="a0-kit-preview">
-            <img data-kit-img="kit1" alt="1.ª equipación">
-            <span class="a0-placeholder" data-kit-ph="kit1">PNG sin cargar</span>
-          </div>
-          <div class="a0-row-btns">
-            <label class="a0-btn a0-btn-primary a0-full">
-              Cambiar PNG
-              <input type="file" data-kit-input="kit1" accept="image/png,image/webp,image/jpeg" hidden>
-            </label>
-            <button type="button" class="a0-btn a0-btn-danger" data-kit-clear="kit1">×</button>
-          </div>
-        </article>
-
-        <article class="a0-card a0-kit-card" data-kit-card="kit2">
-          <div class="a0-kit-top">
-            <strong>2.ª equipación</strong>
-            <span class="a0-pill" data-active-pill="kit2">Activa</span>
-          </div>
-          <div class="a0-kit-preview">
-            <img data-kit-img="kit2" alt="2.ª equipación">
-            <span class="a0-placeholder" data-kit-ph="kit2">PNG sin cargar</span>
-          </div>
-          <div class="a0-row-btns">
-            <label class="a0-btn a0-btn-primary a0-full">
-              Cambiar PNG
-              <input type="file" data-kit-input="kit2" accept="image/png,image/webp,image/jpeg" hidden>
-            </label>
-            <button type="button" class="a0-btn a0-btn-danger" data-kit-clear="kit2">×</button>
-          </div>
-        </article>
-
-        <article class="a0-card a0-kit-card" data-kit-card="kit3">
-          <div class="a0-kit-top">
-            <strong>3.ª equipación</strong>
-            <span class="a0-pill" data-active-pill="kit3">Activa</span>
-          </div>
-          <div class="a0-kit-preview">
-            <img data-kit-img="kit3" alt="3.ª equipación">
-            <span class="a0-placeholder" data-kit-ph="kit3">PNG sin cargar</span>
-          </div>
-          <div class="a0-row-btns">
-            <label class="a0-btn a0-btn-primary a0-full">
-              Cambiar PNG
-              <input type="file" data-kit-input="kit3" accept="image/png,image/webp,image/jpeg" hidden>
-            </label>
-            <button type="button" class="a0-btn a0-btn-danger" data-kit-clear="kit3">×</button>
-          </div>
-        </article>
       </div>
     </section>
 
-    <!-- CABECERA DEL PARTIDO -->
-    <section class="match-hero">
-      <div class="match-meta">Jornada 23 · Miércoles 2 de diciembre · 19:00 · Anoeta</div>
-      <h1 class="match-title" id="hero-heading">PLANTEAMIENTO DEL PARTIDO</h1>
-
-      <div class="match-versus">
-        <div class="team-side" id="side-left">
-          <img id="previa-escudo-club" class="team-crest" alt="Escudo" style="display:none;" />
-          <div>
-            <div class="team-name" id="previa-nombre-club">Real Sociedad</div>
-            <div class="team-cond" id="previa-cond-club">Local</div>
-          </div>
+    <!-- PREVIA -->
+    <section id="view-previa" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Alineación titular (Cara · Nombre · Dorsal)</h2>
+          <div id="previaPitch" class="pitch"></div>
         </div>
-        <div class="vs-badge">VS</div>
-        <div class="team-side right" id="side-right">
-          <div>
-            <div class="team-name" id="previa-nombre-rival">Real Madrid</div>
-            <div class="team-cond" id="previa-cond-rival">Visitante</div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h3>Suplentes (Dorsal y número)</h3>
+            <div id="benchGrid" class="bench-list"></div>
           </div>
-        </div>
-      </div>
-
-      <div class="match-controls">
-        <label>
-          Condición:
-          <select id="match-cond-select" class="pill-select">
-            <option value="local" selected>Jugamos como Local</option>
-            <option value="visitante">Jugamos como Visitante</option>
-          </select>
-        </label>
-        <label>
-          Rival:
-          <input id="rival-name-input" class="pill-select" value="Real Madrid" />
-        </label>
-      </div>
-
-      <div class="info-strip">
-        <div class="info-box"><div class="info-label">Sistema inicial</div><div class="info-value">1-4-3-3</div></div>
-        <div class="info-box"><div class="info-label">Ataque</div><div class="info-value">1-3-4-3</div></div>
-        <div class="info-box"><div class="info-label">Defensa</div><div class="info-value">1-4-5-1</div></div>
-        <div class="info-box"><div class="info-label">Potencial rival</div><div class="info-value">ALTO</div></div>
-      </div>
-    </section>
-
-    <!-- VISTA 1: PLANTEAMIENTO DEL PARTIDO -->
-    <section id="view-plan" class="view-panel is-active">
-      <div class="plan-grid">
-        <div class="panel-card">
-          <h3>Convocatoria y Alineación · Once probable (1-4-3-3)</h3>
-          <div class="pitch" id="plan-pitch">
-            <div class="pitch-box-top"></div>
-            <div class="pitch-box-bottom"></div>
-            <div class="pitch-circle"></div>
-          </div>
-          <div class="bench-strip">
-            <strong>Suplentes:</strong> 13 Marrero · 32 Fraga · 5 Zubeldia · 16 Pacheco · 34 Beitia · 14 Kubo · 15 Marín · 18 Soler · 23 Zakharian · 24 Sucic · 28 Lebarbier · 9 Óskarsson · 12 Ochieng · 27 Carrera
-          </div>
-        </div>
-
-        <div class="principles-stack">
-          <div class="panel-card">
-            <h3>Principios inicio de juego</h3>
-            <ul class="principle-list">
-              <li><span class="p-num p-blue">1</span> Directo al punta</li>
-              <li><span class="p-num p-blue">2</span> Prolongar o ganar caídas</li>
-              <li><span class="p-num p-blue">3</span> 2.ª jugadas</li>
-              <li><span class="p-num p-blue">4</span> Juego muy vertical</li>
-            </ul>
-          </div>
-          <div class="panel-card">
-            <h3>Principios ataque al bloque</h3>
-            <ul class="principle-list">
-              <li><span class="p-num p-green">1</span> Jugar por fuera</li>
-              <li><span class="p-num p-green">2</span> Buscar centros</li>
-              <li><span class="p-num p-green">3</span> Atacar las espaldas</li>
-            </ul>
-          </div>
-          <div class="panel-card">
-            <h3>Principios presión a inicio</h3>
-            <ul class="principle-list">
-              <li><span class="p-num p-red">1</span> Bloque 3/4</li>
-              <li><span class="p-num p-red">2</span> Alternar presión</li>
-              <li><span class="p-num p-red">3</span> Bloque junto</li>
-              <li><span class="p-num p-red">4</span> Medir hundimiento</li>
-              <li><span class="p-num p-red">5</span> Recuperar en zona 2</li>
-              <li><span class="p-num p-red">6</span> Verticales tras robo</li>
-            </ul>
-          </div>
-          <div class="panel-card">
-            <h3>Principios defensa en bloque</h3>
-            <ul class="principle-list">
-              <li><span class="p-num p-amber">1</span> Cerrar por dentro</li>
-              <li><span class="p-num p-amber">2</span> Medir hundimiento</li>
-              <li><span class="p-num p-amber">3</span> Bascular en bloque</li>
-              <li><span class="p-num p-amber">4</span> Generar superioridades</li>
-              <li><span class="p-num p-amber">5</span> Despejes orientados</li>
-              <li><span class="p-num p-amber">6</span> Verticales tras robo</li>
-            </ul>
+          <div class="card">
+            <h3>Instrucciones de la Previa (1 a 6)</h3>
+            <div id="instr-previa"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VISTA 2: DISPOSICIONES TÁCTICAS Y ABP -->
-    <section id="view-abp" class="view-panel">
-      <div class="abp-grid">
-        <div class="panel-card">
-          <h3>ABP Ofensiva · Córner / Falta lateral</h3>
-          <div class="pitch abp-pitch" id="abp-of-pitch">
-            <div class="pitch-box-top"></div>
-            <div class="pitch-box-bottom"></div>
+    <!-- ABP -->
+    <section id="view-abp" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>ABP (Camiseta y dorsal · Portero negro genérico)</h2>
+          <div class="toolbar">
+            <select id="abpSection">
+              <option value="corner_of">Córner ofensivo</option>
+              <option value="corner_def">Córner defensivo</option>
+              <option value="falta_of">Falta ofensiva</option>
+              <option value="falta_def">Falta defensiva</option>
+            </select>
+            <button id="toolArrow" class="active">Flecha</button>
+            <button id="toolPen">Trazo</button>
+            <button id="toolEraser">Borrador</button>
+            <button id="toolUndo">Deshacer</button>
+            <button id="toolClear" class="btn-danger">Limpiar lienzo</button>
           </div>
-          <ol class="abp-notes">
-            <li>Servicio al primer palo / zona penalti (#17 Sergio Gómez)</li>
-            <li>Bloqueo y prolongación (Sarr #19 / J. Martín #6)</li>
-            <li>Entrada al segundo palo (Oyarzabal #10 / Guedes #11)</li>
-            <li>Llegada de segunda línea (Turrientes #8 / D. Díaz #30)</li>
-            <li>Vigilancia de rebotes y rechaces (Gorrotxategi #4)</li>
-            <li>Cierre preventivo (Hector Fort #22 / Aihen Muñoz #3)</li>
-            <li>Transición tras pérdida y presión inmediata</li>
-          </ol>
-        </div>
-
-        <div class="panel-card">
-          <h3>ABP Defensiva · Córner / Falta lateral</h3>
-          <div class="pitch abp-pitch" id="abp-def-pitch">
-            <div class="pitch-box-top"></div>
-            <div class="pitch-box-bottom"></div>
+          <div class="canvas-wrap">
+            <div id="abpPitch" class="pitch"></div>
+            <canvas id="abpCanvas" class="abp-canvas"></canvas>
           </div>
-          <ol class="abp-notes">
-            <li>Marcaje mixto: 4 en zona + 5 al hombre</li>
-            <li>Protección del área pequeña y salida de Remiro (#1)</li>
-            <li>Tapar el primer palo (Aihen Muñoz #3)</li>
-            <li>Vigilancia de zona de rebote (Sergio Gómez #17)</li>
-            <li>Bloqueo de entradas al segundo palo (Sarr #19 / J. Martín #6)</li>
-            <li>Ayuda en segunda jugada y basculación</li>
-            <li>Transición rápida con Oyarzabal (#10) y Dani Díaz (#30)</li>
-          </ol>
         </div>
-      </div>
-
-      <div class="panel-card notes-box">
-        <h3>Notas</h3>
-        <ul>
-          <li>Sistema inicial 1-4-3-3 que muta a 1-3-4-3 en fase ofensiva y se repliega en bloque 1-4-5-1 en defensa.</li>
-          <li>Prioridad en ABP Ofensiva: explotar balones parados al primer palo y segundas jugadas con superioridad aérea.</li>
-          <li>Prioridad en ABP Defensiva: concentración máxima en marcas individuales y activar transición tras robo.</li>
-        </ul>
+        <div class="card">
+          <h3 id="abpInstrTitle">Instrucciones ABP (1 a 6)</h3>
+          <div id="instr-abp"></div>
+        </div>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    function toggleApartado0() {
-      const sec = document.getElementById('apartado-0-club');
-      if (sec) sec.hidden = !sec.hidden;
+    const STORAGE_KEY = "pizarra_tactica_v1";
+    const POSITIONS_11 = [
+      { x: 50, y: 88 }, // GK
+      { x: 18, y: 68 }, { x: 39, y: 72 }, { x: 61, y: 72 }, { x: 82, y: 68 }, // DEF
+      { x: 28, y: 46 }, { x: 50, y: 50 }, { x: 72, y: 46 }, // MED
+      { x: 20, y: 24 }, { x: 50, y: 20 }, { x: 80, y: 24 }  // DEL
+    ];
+
+    const defaultState = () => ({
+      players: Array.from({ length: 16 }, (_, i) => ({
+        id: "p" + (i + 1),
+        name: i === 0 ? "Portero" : "Jugador " + (i + 1),
+        number: i + 1,
+        role: i === 0 ? "GK" : "FIELD",
+        status: i < 11 ? "STARTER" : "BENCH",
+        kitColor: "#1d4ed8",
+        photo: ""
+      })),
+      instructions: {
+        previa: ["Bloque medio compacto y transiciones rápidas."],
+        corner_of: ["Bloque al primer palo y llegada al segundo."],
+        corner_def: ["Marca zonal con dos hombres en poste."],
+        falta_of: ["Bloqueo frontal y disparo raso."],
+        falta_def: ["Barrera de 4 y vigilancia en frontal."]
+      },
+      drawings: {
+        corner_of: [],
+        corner_def: [],
+        falta_of: [],
+        falta_def: []
+      }
+    });
+
+    let state = loadState();
+    let currentAbp = "corner_of";
+    let tool = "arrow";
+    let drawing = false;
+    let startPt = null;
+    let currentStroke = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
     }
 
-    // Datos de ejemplo (titulares y colocaciones en % dentro del campo)
-    const TITULARES = [
-      { dorsal: 1, nombre: 'Álex Remiro', x: 50, y: 88 },
-      { dorsal: 22, nombre: 'Hector Fort', x: 16, y: 70 },
-      { dorsal: 6, nombre: 'Jon Martín', x: 38, y: 72 },
-      { dorsal: 19, nombre: 'Mamadou Sarr', x: 62, y: 72 },
-      { dorsal: 3, nombre: 'Aihen Muñoz', x: 84, y: 70 },
-      { dorsal: 4, nombre: 'J. Gorrotxategi', x: 28, y: 49 },
-      { dorsal: 8, nombre: 'B. Turrientes', x: 50, y: 54 },
-      { dorsal: 17, nombre: 'Sergio Gómez', x: 72, y: 49 },
-      { dorsal: 30, nombre: 'Dani Díaz', x: 20, y: 26 },
-      { dorsal: 10, nombre: 'M. Oyarzabal', x: 50, y: 22 },
-      { dorsal: 11, nombre: 'G. Guedes', x: 80, y: 26 }
-    ];
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
-    const ABP_OF = [
-      { dorsal: 10, nombre: 'Oyarzabal', x: 40, y: 22 },
-      { dorsal: 11, nombre: 'Guedes', x: 18, y: 30 },
-      { dorsal: 30, nombre: 'Dani Díaz', x: 82, y: 26 },
-      { dorsal: 19, nombre: 'M. Sarr', x: 36, y: 44 },
-      { dorsal: 6, nombre: 'Jon Martín', x: 62, y: 42 },
-      { dorsal: 8, nombre: 'Turrientes', x: 16, y: 58 },
-      { dorsal: 4, nombre: 'Gorrotxategi', x: 34, y: 66 },
-      { dorsal: 22, nombre: 'Hector Fort', x: 60, y: 66 },
-      { dorsal: 3, nombre: 'Aihen Muñoz', x: 82, y: 60 },
-      { dorsal: 1, nombre: 'Remiro', x: 50, y: 86 }
-    ];
+    // Tabs
+    document.querySelectorAll(".tab-btn[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-view]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.view).classList.add("active");
+        renderAll();
+      });
+    });
 
-    const ABP_DEF = [
-      { dorsal: 30, nombre: 'Dani Díaz', x: 72, y: 18 },
-      { dorsal: 3, nombre: 'Aihen Muñoz', x: 22, y: 32 },
-      { dorsal: 10, nombre: 'Oyarzabal', x: 84, y: 36 },
-      { dorsal: 8, nombre: 'Turrientes', x: 40, y: 48 },
-      { dorsal: 4, nombre: 'Gorrotxategi', x: 62, y: 48 },
-      { dorsal: 17, nombre: 'Sergio Gómez', x: 20, y: 64 },
-      { dorsal: 19, nombre: 'M. Sarr', x: 44, y: 68 },
-      { dorsal: 6, nombre: 'Jon Martín', x: 62, y: 68 },
-      { dorsal: 1, nombre: 'Remiro', x: 50, y: 86 }
-    ];
+    function initials(name) {
+      return (name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
 
-    // Apartado 0 · Club y Equipaciones (IndexedDB + fallback localStorage)
-    (() => {
-      const DB_NAME = 'pwa_club_db_v1';
-      const STORE = 'club_store';
-      const RECORD_ID = 'single_club';
-      const LS_KEY = 'pwa_club_fallback_v1';
-      const MAX_PX = 600;
-
-      const defaultState = () => ({
-        id: RECORD_ID,
-        name: 'Real Sociedad',
-        crest: null,
-        activeKit: 'kit1',
-        kits: { kit1: null, kit2: null, kit3: null },
-        updatedAt: Date.now()
+    function renderSquad() {
+      const tbody = document.getElementById("squadBody");
+      tbody.innerHTML = "";
+      state.players.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.photo
+            ? `<img class="avatar-mini" src="${p.photo}" alt="">`
+            : `<div class="avatar-mini">${initials(p.name)}</div>`}</td>
+          <td><input type="file" accept="image/*" data-id="${p.id}" class="photo-input" style="max-width:170px;"></td>
+          <td><input type="text" value="${escapeHtml(p.name)}" data-id="${p.id}" data-field="name"></td>
+          <td><input type="number" min="1" max="99" value="${p.number}" data-id="${p.id}" data-field="number" style="width:68px;"></td>
+          <td>
+            <select data-id="${p.id}" data-field="role">
+              <option value="GK" ${p.role === "GK" ? "selected" : ""}>Portero</option>
+              <option value="FIELD" ${p.role === "FIELD" ? "selected" : ""}>Campo</option>
+            </select>
+          </td>
+          <td>
+            <select data-id="${p.id}" data-field="status">
+              <option value="STARTER" ${p.status === "STARTER" ? "selected" : ""}>Titular</option>
+              <option value="BENCH" ${p.status === "BENCH" ? "selected" : ""}>Suplente</option>
+            </select>
+          </td>
+          <td><input type="color" value="${p.kitColor || "#1d4ed8"}" data-id="${p.id}" data-field="kitColor"></td>
+          <td><button class="btn-danger del-player" data-id="${p.id}">✕</button></td>
+        `;
+        tbody.appendChild(tr);
       });
 
-      let state = defaultState();
-
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          if (!('indexedDB' in window)) return reject(new Error('no idb'));
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
+      tbody.querySelectorAll("input[data-field], select[data-field]").forEach(el => {
+        el.addEventListener("input", e => {
+          const p = state.players.find(x => x.id === e.target.dataset.id);
+          if (!p) return;
+          const field = e.target.dataset.field;
+          p[field] = field === "number" ? Number(e.target.value) || 0 : e.target.value;
+          saveState();
+          renderPrevia();
+          renderAbpPlayers();
         });
-      }
+      });
 
-      async function loadState() {
-        try {
-          const db = await openDB();
-          const data = await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).get(RECORD_ID);
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error);
-          });
-          if (data) state = { ...defaultState(), ...data, kits: { ...defaultState().kits, ...(data.kits || {}) } };
-          return;
-        } catch (_) {}
-        try {
-          const raw = localStorage.getItem(LS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            state = { ...defaultState(), ...parsed, kits: { ...defaultState().kits, ...(parsed.kits || {}) } };
-          }
-        } catch (_) {}
-      }
-
-      async function saveState(msg = 'Guardado') {
-        state.updatedAt = Date.now();
-        try {
-          const db = await openDB();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(state);
-            tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error);
-          });
-        } catch (_) {
-          try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
-        }
-        const el = document.getElementById('a0-status');
-        if (el) el.textContent = msg;
-        window.dispatchEvent(new CustomEvent('club:updated', { detail: getClubConfig() }));
-      }
-
-      function fileToDataUrl(file) {
-        return new Promise((resolve, reject) => {
+      tbody.querySelectorAll(".photo-input").forEach(input => {
+        input.addEventListener("change", e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
           const reader = new FileReader();
           reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              const scale = Math.min(1, MAX_PX / Math.max(img.width, img.height));
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.round(img.width * scale);
-              canvas.height = Math.round(img.height * scale);
-              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/png'));
-            };
-            img.onerror = reject;
-            img.src = reader.result;
+            const p = state.players.find(x => x.id === e.target.dataset.id);
+            if (!p) return;
+            p.photo = reader.result;
+            saveState();
+            renderSquad();
+            renderPrevia();
           };
-          reader.onerror = reject;
           reader.readAsDataURL(file);
         });
+      });
+
+      tbody.querySelectorAll(".del-player").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.players = state.players.filter(x => x.id !== btn.dataset.id);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderPrevia() {
+      const pitch = document.getElementById("previaPitch");
+      pitch.innerHTML = "";
+      const starters = state.players.filter(p => p.status === "STARTER").slice(0, 11);
+      starters.forEach((p, idx) => {
+        const pos = POSITIONS_11[idx] || { x: 50, y: 50 };
+        const node = document.createElement("div");
+        node.className = "player-node";
+        node.style.left = pos.x + "%";
+        node.style.top = pos.y + "%";
+        node.innerHTML = `
+          ${p.photo
+            ? `<img class="face-circle" src="${p.photo}" alt="">`
+            : `<div class="face-circle">${initials(p.name)}</div>`}
+          <div class="badge-dark">#${p.number} · ${escapeHtml(p.name)}</div>
+        `;
+        pitch.appendChild(node);
+      });
+
+      // Suplentes: dorsal y número
+      const bench = document.getElementById("benchGrid");
+      bench.innerHTML = "";
+      state.players.filter(p => p.status !== "STARTER").forEach(p => {
+        const item = document.createElement("div");
+        item.className = "bench-item";
+        item.textContent = `Dorsal ${p.number}`;
+        bench.appendChild(item);
+      });
+
+      renderInstructions("previa", document.getElementById("instr-previa"));
+    }
+
+    function renderAbpPlayers() {
+      const pitch = document.getElementById("abpPitch");
+      pitch.innerHTML = "";
+      const starters = state.players.filter(p => p.status === "STARTER").slice(0, 11);
+      starters.forEach((p, idx) => {
+        const pos = POSITIONS_11[idx] || { x: 50, y: 50 };
+        const isGK = p.role === "GK";
+        const node = document.createElement("div");
+        node.className = "player-node";
+        node.style.left = pos.x + "%";
+        node.style.top = pos.y + "%";
+        node.innerHTML = `
+          <div class="kit-box ${isGK ? "kit-gk-black" : ""}" style="${isGK ? "" : `background:${p.kitColor || "#1d4ed8"}`}">
+            ${p.number}
+          </div>
+        `;
+        pitch.appendChild(node);
+      });
+    }
+
+    function renderInstructions(key, container) {
+      if (!Array.isArray(state.instructions[key]) || state.instructions[key].length === 0) {
+        state.instructions[key] = [""];
       }
+      const list = state.instructions[key];
+      container.innerHTML = "";
 
-      function renderA0() {
-        const nameInput = document.getElementById('a0-club-name');
-        if (nameInput && document.activeElement !== nameInput) nameInput.value = state.name || '';
+      const wrap = document.createElement("div");
+      wrap.className = "instr-list";
 
-        const crestImg = document.getElementById('a0-crest-preview');
-        const crestPh = document.getElementById('a0-crest-placeholder');
-        if (state.crest) {
-          crestImg.src = state.crest;
-          crestImg.style.display = 'block';
-          crestPh.style.display = 'none';
-        } else {
-          crestImg.removeAttribute('src');
-          crestImg.style.display = 'none';
-          crestPh.style.display = 'block';
+      list.forEach((txt, i) => {
+        const row = document.createElement("div");
+        row.className = "instr-row";
+        row.innerHTML = `
+          <span class="muted" style="width:20px;">${i + 1}.</span>
+          <input type="text" value="${escapeHtml(txt)}" placeholder="Instrucción ${i + 1}" />
+          <button class="up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="down" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="del btn-danger" ${list.length <= 1 ? "disabled" : ""}>✕</button>
+        `;
+        const input = row.querySelector("input");
+        input.addEventListener("input", e => {
+          list[i] = e.target.value;
+          saveState();
+        });
+        row.querySelector(".up").addEventListener("click", () => {
+          [list[i - 1], list[i]] = [list[i], list[i - 1]];
+          saveState();
+          renderInstructions(key, container);
+        });
+        row.querySelector(".down").addEventListener("click", () => {
+          [list[i + 1], list[i]] = [list[i], list[i + 1]];
+          saveState();
+          renderInstructions(key, container);
+        });
+        row.querySelector(".del").addEventListener("click", () => {
+          if (list.length <= 1) return;
+          list.splice(i, 1);
+          saveState();
+          renderInstructions(key, container);
+        });
+        wrap.appendChild(row);
+      });
+
+      const footer = document.createElement("div");
+      footer.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:8px;";
+      footer.innerHTML = `
+        <span class="muted">${list.length} / 6 instrucciones</span>
+        <button class="add" ${list.length >= 6 ? "disabled" : ""}>+ Añadir instrucción</button>
+      `;
+      footer.querySelector(".add").addEventListener("click", () => {
+        if (list.length >= 6) return;
+        list.push("");
+        saveState();
+        renderInstructions(key, container);
+      });
+
+      container.appendChild(wrap);
+      container.appendChild(footer);
+    }
+
+    // Canvas ABP
+    const canvas = document.getElementById("abpCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      redrawCanvas();
+    }
+
+    function getPt(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+
+    function redrawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const strokes = state.drawings[currentAbp] || [];
+      strokes.forEach(s => {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (s.type === "eraser") {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = 22;
+          ctx.beginPath();
+          s.pts.forEach((pt, idx) => {
+            const x = pt.x * canvas.width, y = pt.y * canvas.height;
+            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        } else if (s.type === "pen") {
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          s.pts.forEach((pt, idx) => {
+            const x = pt.x * canvas.width, y = pt.y * canvas.height;
+            idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        } else if (s.type === "arrow") {
+          const x1 = s.from.x * canvas.width, y1 = s.from.y * canvas.height;
+          const x2 = s.to.x * canvas.width, y2 = s.to.y * canvas.height;
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx.strokeStyle = "#ffffff";
+          ctx.fillStyle = "#ffffff";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 14 * Math.cos(ang - 0.45), y2 - 14 * Math.sin(ang - 0.45));
+          ctx.lineTo(x2 - 14 * Math.cos(ang + 0.45), y2 - 14 * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
         }
-
-        ['kit1', 'kit2', 'kit3'].forEach((k) => {
-          const img = document.querySelector(`[data-kit-img="${k}"]`);
-          const ph = document.querySelector(`[data-kit-ph="${k}"]`);
-          const card = document.querySelector(`[data-kit-card="${k}"]`);
-          const btn = document.querySelector(`.a0-seg-btn[data-kit="${k}"]`);
-
-          if (state.kits[k]) {
-            img.src = state.kits[k];
-            img.style.display = 'block';
-            ph.style.display = 'none';
-          } else {
-            img.removeAttribute('src');
-            img.style.display = 'none';
-            ph.style.display = 'block';
-          }
-          card?.classList.toggle('is-active', state.activeKit === k);
-          btn?.classList.toggle('is-active', state.activeKit === k);
-        });
-      }
-
-      function bindA0() {
-        document.getElementById('a0-club-name')?.addEventListener('input', (e) => {
-          state.name = e.target.value;
-          saveState('Nombre actualizado');
-        });
-        document.getElementById('a0-crest-input')?.addEventListener('change', async (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          state.crest = await fileToDataUrl(f);
-          renderA0(); await saveState('Escudo guardado'); e.target.value = '';
-        });
-        document.getElementById('a0-crest-clear')?.addEventListener('click', async () => {
-          state.crest = null; renderA0(); await saveState('Escudo eliminado');
-        });
-        document.querySelectorAll('.a0-seg-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            state.activeKit = btn.dataset.kit;
-            renderA0(); await saveState(`Equipación activa: ${btn.textContent}`);
-          });
-        });
-        document.querySelectorAll('[data-kit-input]').forEach((input) => {
-          input.addEventListener('change', async (e) => {
-            const k = input.dataset.kitInput;
-            const f = e.target.files?.[0]; if (!f) return;
-            state.kits[k] = await fileToDataUrl(f);
-            renderA0(); await saveState(`${k.replace('kit', '')}.ª equipación guardada`); e.target.value = '';
-          });
-        });
-        document.querySelectorAll('[data-kit-clear]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const k = btn.dataset.kitClear;
-            state.kits[k] = null;
-            renderA0(); await saveState(`${k.replace('kit', '')}.ª equipación eliminada`);
-          });
-        });
-        document.getElementById('a0-export-json')?.addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `club-${(state.name || 'config').toLowerCase().replace(/\s+/g, '-')}.json`;
-          a.click(); URL.revokeObjectURL(url);
-        });
-        document.getElementById('a0-import-json')?.addEventListener('change', async (e) => {
-          const f = e.target.files?.[0]; if (!f) return;
-          const parsed = JSON.parse(await f.text());
-          state = { ...defaultState(), ...parsed, id: RECORD_ID, kits: { ...defaultState().kits, ...(parsed.kits || {}) } };
-          renderA0(); await saveState('Configuración importada'); e.target.value = '';
-        });
-      }
-
-      function getClubConfig(overrideKit) {
-        const kitKey = overrideKit && state.kits[overrideKit] ? overrideKit : state.activeKit;
-        return {
-          name: state.name || 'Club',
-          crest: state.crest || null,
-          activeKit: state.activeKit,
-          kitSrc: state.kits[kitKey] || state.kits.kit1 || state.kits.kit2 || state.kits.kit3 || null,
-          kits: { ...state.kits }
-        };
-      }
-
-      function renderAbpJerseyToken({ dorsal, nombre, kitOverride }) {
-        const { kitSrc, name } = getClubConfig(kitOverride);
-        const shirt = kitSrc
-          ? `<img src="${kitSrc}" alt="${name}" style="width:46px;height:46px;object-fit:contain;display:block;">`
-          : `<div style="width:40px;height:40px;border-radius:8px;background:#1e3a8a;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-weight:800;color:#fff;">${dorsal}</div>`;
-        return `
-          <div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;">
-            <div style="position:relative;display:grid;place-items:center;">
-              ${shirt}
-              ${kitSrc ? `<span style="position:absolute;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;">${dorsal}</span>` : ''}
-            </div>
-            <span class="player-name">${nombre}</span>
-          </div>
-        `;
-      }
-
-      window.ClubConfig = { get: getClubConfig, renderAbpJerseyToken };
-      bindA0();
-      loadState().then(() => {
-        renderA0();
-        window.dispatchEvent(new CustomEvent('club:updated', { detail: getClubConfig() }));
-      });
-    })();
-
-    // Renderizado de Previa y ABP
-    function actualizarCabeceraClub() {
-      const club = window.ClubConfig.get();
-      const nombreEl = document.getElementById('previa-nombre-club');
-      const escudoEl = document.getElementById('previa-escudo-club');
-      if (nombreEl) nombreEl.textContent = club.name;
-      if (escudoEl) {
-        if (club.crest) { escudoEl.src = club.crest; escudoEl.style.display = 'block'; }
-        else { escudoEl.style.display = 'none'; }
-      }
-    }
-
-    function renderPlanPitch() {
-      const pitch = document.getElementById('plan-pitch');
-      if (!pitch) return;
-      pitch.querySelectorAll('.player-dot').forEach(n => n.remove());
-      TITULARES.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'player-dot';
-        div.style.left = p.x + '%';
-        div.style.top = p.y + '%';
-        div.innerHTML = `
-          <div class="player-avatar">
-            <span>${p.nombre.split(' ').map(s => s[0]).join('').slice(0,2)}</span>
-            <span class="player-dorsal">${p.dorsal}</span>
-          </div>
-          <span class="player-name">${p.nombre}</span>
-        `;
-        pitch.appendChild(div);
+        ctx.restore();
       });
     }
 
-    function renderABPPitch(id, list) {
-      const pitch = document.getElementById(id);
-      if (!pitch) return;
-      pitch.querySelectorAll('.player-dot').forEach(n => n.remove());
-      list.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'player-dot';
-        div.style.left = p.x + '%';
-        div.style.top = p.y + '%';
-        div.innerHTML = window.ClubConfig.renderAbpJerseyToken({ dorsal: p.dorsal, nombre: p.nombre });
-        pitch.appendChild(div);
+    canvas.addEventListener("pointerdown", e => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const pt = getPt(e);
+      if (tool === "arrow") {
+        startPt = pt;
+      } else {
+        currentStroke = { type: tool, pts: [pt] };
+        state.drawings[currentAbp].push(currentStroke);
+      }
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing) return;
+      const pt = getPt(e);
+      if (tool === "arrow") {
+        redrawCanvas();
+        const x1 = startPt.x * canvas.width, y1 = startPt.y * canvas.height;
+        const x2 = pt.x * canvas.width, y2 = pt.y * canvas.height;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (currentStroke) {
+        currentStroke.pts.push(pt);
+        redrawCanvas();
+      }
+    });
+
+    canvas.addEventListener("pointerup", e => {
+      if (!drawing) return;
+      drawing = false;
+      if (tool === "arrow" && startPt) {
+        const endPt = getPt(e);
+        state.drawings[currentAbp].push({ type: "arrow", from: startPt, to: endPt });
+        startPt = null;
+      }
+      currentStroke = null;
+      saveState();
+      redrawCanvas();
+    });
+
+    document.getElementById("abpSection").addEventListener("change", e => {
+      currentAbp = e.target.value;
+      document.getElementById("abpInstrTitle").textContent =
+        "Instrucciones · " + e.target.options[e.target.selectedIndex].text + " (1 a 6)";
+      renderInstructions(currentAbp, document.getElementById("instr-abp"));
+      redrawCanvas();
+    });
+
+    ["arrow", "pen", "eraser"].forEach(t => {
+      document.getElementById("tool" + t[0].toUpperCase() + t.slice(1)).addEventListener("click", () => {
+        tool = t;
+        ["arrow", "pen", "eraser"].forEach(x =>
+          document.getElementById("tool" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", x === t)
+        );
       });
+    });
+
+    document.getElementById("toolUndo").addEventListener("click", () => {
+      state.drawings[currentAbp]?.pop();
+      saveState();
+      redrawCanvas();
+    });
+
+    document.getElementById("toolClear").addEventListener("click", () => {
+      state.drawings[currentAbp] = [];
+      saveState();
+      redrawCanvas();
+    });
+
+    document.getElementById("btnAddPlayer").addEventListener("click", () => {
+      const n = state.players.length + 1;
+      state.players.push({
+        id: "p" + Date.now(),
+        name: "Jugador " + n,
+        number: n,
+        role: "FIELD",
+        status: "BENCH",
+        kitColor: "#1d4ed8",
+        photo: ""
+      });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pizarra-tactica.json";
+      a.click();
+    });
+
+    document.getElementById("fileImport").addEventListener("change", async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state = { ...defaultState(), ...JSON.parse(await f.text()) };
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("¿Restablecer plantilla, previa y ABP?")) return;
+      state = defaultState();
+      saveState();
+      renderAll();
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function renderAll() {
-      actualizarCabeceraClub();
-      renderPlanPitch();
-      renderABPPitch('abp-of-pitch', ABP_OF);
-      renderABPPitch('abp-def-pitch', ABP_DEF);
+      renderSquad();
+      renderPrevia();
+      renderAbpPlayers();
+      renderInstructions(currentAbp, document.getElementById("instr-abp"));
+      requestAnimationFrame(resizeCanvas);
     }
 
-    window.addEventListener('club:updated', renderAll);
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
-        document.querySelectorAll('.view-panel').forEach(v => v.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        const target = btn.dataset.view;
-        document.getElementById('view-' + target)?.classList.add('is-active');
-        document.getElementById('hero-heading').textContent =
-          target === 'abp' ? 'DISPOSICIONES TÁCTICAS DEL PARTIDO' : 'PLANTEAMIENTO DEL PARTIDO';
-      });
-    });
-
-    document.getElementById('match-cond-select')?.addEventListener('change', (e) => {
-      const esLocal = e.target.value === 'local';
-      document.getElementById('previa-cond-club').textContent = esLocal ? 'Local' : 'Visitante';
-      document.getElementById('previa-cond-rival').textContent = esLocal ? 'Visitante' : 'Local';
-    });
-
-    document.getElementById('rival-name-input')?.addEventListener('input', (e) => {
-      document.getElementById('previa-nombre-rival').textContent = e.target.value || 'Rival';
-    });
-
+    window.addEventListener("resize", resizeCanvas);
     renderAll();
   </script>
 </body>
