@@ -882,25 +882,141 @@ window.pmRender=pmRender;
 })();
 
 async function exportBk(){
- const json=JSON.stringify(S),base='copia_entrenamientos_'+today();let err='';
+ const payload={format:'entrenamientos-backup',version:2,exportedAt:new Date().toISOString(),data:S};
+ const json=JSON.stringify(payload),base='copia_entrenamientos_'+today();let err='';
  try{
-  const f=new File([json],base+'.txt',{type:'text/plain'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:base});return}}
- catch(e){if(e&&e.name==='AbortError')return;err=(e&&(e.name+': '+e.message))||'error al compartir'}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=base+'.json';document.body.appendChild(a);a.click();a.remove();bkMsg('Descarga iniciada: '+base+'.json');return}
- catch(e){err+=' | '+((e&&(e.name+': '+e.message))||'error al descargar')}
- $('#mbox').innerHTML=`<div class="bar"><b>Copia de seguridad</b><button class="btn s" data-act="close">Cerrar</button></div><p>No se pudo guardar el archivo automáticamente${err?' ('+esc(err)+')':''}. Copia este texto, guárdalo en una nota o en un archivo .txt y luego podrás cargarlo con "Importar copia".</p><textarea id="bkt" readonly style="width:100%;height:180px">${esc(json)}</textarea><div class="bar" style="margin-top:10px"><button class="btn" data-act="bkc">Copiar texto</button></div>`;$('#modal').style.display='flex'}
-function bkMsg(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111f3a;color:#fff;padding:10px 18px;border-radius:20px;z-index:99';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+  const f=new File([json],base+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+   await navigator.share({files:[f],title:base});
+   return;
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return;
+  err=(e&&(e.name+': '+e.message))||'error al compartir';
+ }
+ try{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.href=url;
+  a.download=base+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  bkMsg('Copia de seguridad descargada: '+base+'.json');
+  return;
+ }catch(e){
+  err+=' | '+((e&&(e.name+': '+e.message))||'error al descargar');
+ }
+ $('#mbox').innerHTML=`<div class="bar"><b>Copia de seguridad</b><button class="btn s" data-act="close">Cerrar</button></div><p>No se pudo guardar el archivo automáticamente${err?' ('+esc(err)+')':''}. Copia este texto y guárdalo en un archivo .json.</p><textarea id="bkt" readonly style="width:100%;height:180px">${esc(json)}</textarea><div class="bar" style="margin-top:10px"><button class="btn" data-act="bkc">Copiar texto</button></div>`;
+ $('#modal').style.display='flex';
+}
+function bkMsg(t){
+ const d=document.createElement('div');
+ d.textContent=t;
+ d.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111f3a;color:#fff;padding:10px 18px;border-radius:20px;z-index:99';
+ document.body.appendChild(d);
+ setTimeout(()=>d.remove(),2600);
+}
+function bkIsObject(v){
+ return v!==null&&typeof v==='object'&&!Array.isArray(v);
+}
+function bkMerge(localValue,incomingValue){
+ if(localValue===undefined)return incomingValue;
+ if(incomingValue===undefined)return localValue;
+ if(Array.isArray(localValue)&&Array.isArray(incomingValue)){
+  const out=localValue.slice(),byId=new Map();
+  out.forEach((v,i)=>{
+   if(bkIsObject(v)&&v.id!=null)byId.set(String(v.id),i);
+  });
+  incomingValue.forEach(v=>{
+   if(bkIsObject(v)&&v.id!=null){
+    const k=String(v.id);
+    if(byId.has(k)){
+     const i=byId.get(k);
+     out[i]=bkMerge(out[i],v);
+    }else{
+     byId.set(k,out.length);
+     out.push(v);
+    }
+   }else{
+    const key=JSON.stringify(v);
+    if(!out.some(x=>JSON.stringify(x)===key))out.push(v);
+   }
+  });
+  return out;
+ }
+ if(bkIsObject(localValue)&&bkIsObject(incomingValue)){
+  const out={...localValue};
+  Object.keys(incomingValue).forEach(k=>{
+   out[k]=Object.prototype.hasOwnProperty.call(localValue,k)
+    ?bkMerge(localValue[k],incomingValue[k])
+    :incomingValue[k];
+  });
+  return out;
+ }
+ // Si hay conflicto en un dato simple, se conserva el valor de este dispositivo.
+ return localValue;
+}
+function bkUnwrap(parsed){
+ const d=parsed&&parsed.format==='entrenamientos-backup'&&parsed.data
+  ?parsed.data:parsed;
+ if(!d||!Array.isArray(d.players)||!Array.isArray(d.sessions)||!Array.isArray(d.ex)){
+  throw new Error('Formato de copia no válido');
+ }
+ return d;
+}
 function importBk(file){
  const r=new FileReader();
- r.onload=()=>{try{
-  const d=JSON.parse(r.result);
-  if(!Array.isArray(d.players)||!Array.isArray(d.sessions)||!Array.isArray(d.ex))throw 0;
-  if(!confirm('Esto reemplaza TODOS los datos actuales por los de la copia. ¿Continuar?'))return;
-  d.att=d.att||{};d.n=d.n||0;S=d;cur=null;save();view='home';render();alert('Copia importada.');
- }catch(e){alert('El archivo no es una copia válida.')}};
+ r.onload=()=>{
+  let incoming;
+  try{
+   incoming=bkUnwrap(JSON.parse(r.result));
+  }catch(e){
+   alert('El archivo no es una copia válida de Entrenamientos.');
+   return;
+  }
+  const choice=prompt(
+   '¿Cómo quieres importar esta copia?\\n\\n'+
+   '1 = COMBINAR: añade registros nuevos y conserva los datos actuales. No duplica elementos con el mismo ID.\\n\\n'+
+   '2 = RESTAURAR: sustituye todos los datos actuales por los de la copia.\\n\\n'+
+   'Escribe 1 o 2.'
+  );
+  if(choice==='1'){
+   try{
+    const merged=bkMerge(S,incoming);
+    merged.players=merged.players||[];
+    merged.att=merged.att||{};
+    merged.ex=merged.ex||[];
+    merged.sessions=merged.sessions||[];
+    merged.n=Math.max(Number(S.n)||0,Number(incoming.n)||0,Number(merged.n)||0);
+    S=merged;
+    cur=null;
+    save();
+    view='home';
+    render();
+    alert('Copia combinada. Se han conservado los datos de este dispositivo y añadido los registros que faltaban. Si había valores distintos con el mismo ID, se ha conservado el valor local.');
+   }catch(e){
+    alert('No se pudo combinar la copia: '+(e.message||e));
+   }
+  }else if(choice==='2'){
+   if(!confirm('Vas a sustituir TODOS los datos de este dispositivo. Esta acción no se puede deshacer desde la aplicación. ¿Continuar?'))return;
+   incoming.att=incoming.att||{};
+   incoming.n=incoming.n||0;
+   S=incoming;
+   cur=null;
+   save();
+   view='home';
+   render();
+   alert('Copia restaurada correctamente.');
+  }else if(choice!==null&&choice!==''){
+   alert('Opción no válida. No se ha importado ningún dato.');
+  }
+ };
+ r.onerror=()=>alert('No se pudo leer el archivo seleccionado.');
  r.readAsText(file);
 }
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 // ===== COMPETICIÓN: calendario, resultados, clasificación =====
