@@ -21,15 +21,39 @@ function lcSourceOptions(){let h='<option value="">Sin vincular</option>';(S.ses
 function lcSourceChange(a,v){if(!v){a.sourceType='';a.sourceId='';return}const [type,id]=v.split(':');const duplicate=S.loadActivities.find(x=>x.id!==a.id&&x.sourceType===type&&x.sourceId===id);if(duplicate){alert('Esta actividad ya tiene un registro de cargas. Abriremos el registro existente para evitar duplicados.');LC_EDIT=duplicate.id;render();return}a.sourceType=type;a.sourceId=id;if(type==='session'){const s=(S.sessions||[]).find(x=>x.id===id);if(s){a.date=s.f?.fecha||a.date;a.type='training';a.title=a.title||'Entrenamiento planificado'}}else if(type==='match'){try{const m=(CO().matches||[]).find(x=>x.id===id);if(m){a.date=m.date||a.date;a.type='match';a.title='Partido · '+tnm(m.home)+' - '+tnm(m.away)}}catch(e){}}
 }
 function lcDaily(pid,end){const map={};S.loadActivities.forEach(a=>{if(!a.date||a.date>end)return;const e=(a.entries||[]).find(x=>x.playerId===pid);if(!e||!e.participated)return;const m=lcNum(e.minutes),r=lcNum(e.rpe);if(m==null||r==null||m<=0||r<0||r>10)return;map[a.date]=(map[a.date]||0)+m*r});return map}
+
 function lcMetrics(pid,end=lcToday()){
- const acts=S.loadActivities.filter(a=>a.date&&a.date<=end&&(a.entries||[]).some(e=>e.playerId===pid));
- if(!acts.length)return{ready:false,days:0,sma:null,ewma:null,status:'gris',label:'Sin datos',acute:0,chronic:0};
- const first=acts.map(a=>a.date).sort()[0],days=Math.min(28,Math.max(1,lcDays(first,end)+1)),daily=lcDaily(pid,end);
- let acute=0,total28=0,ewA=0,ewC=0;for(let d=0;d<28;d++){const v=daily[lcDay(end,-d)]||0;total28+=v;if(d<7)acute+=v;if(d<7)ewA+=.28*Math.pow(1-.28,d)*v;ewC+=.10*Math.pow(1-.10,d)*v}
- ewA/=1-Math.pow(1-.28,7);ewC/=1-Math.pow(1-.10,28);
- const chronic=total28/4,sma=chronic>0?acute/chronic:null,ewma=ewC>0?ewA/ewC:null;
+ // Solo cuentan los registros con participación y carga válida.
+ const valid=S.loadActivities.filter(a=>{
+  if(!a.date||a.date>end)return false;
+  const e=(a.entries||[]).find(x=>x.playerId===pid);
+  if(!e||!e.participated)return false;
+  const m=lcNum(e.minutes),r=lcNum(e.rpe);
+  return m!=null&&m>0&&r!=null&&r>=0&&r<=10;
+ });
+ if(!valid.length)return{ready:false,days:0,sma:null,ewma:null,status:'gris',label:'Sin datos',acute:0,chronic:0};
+ const first=valid.map(a=>a.date).sort()[0];
+ const days=Math.min(28,Math.max(1,lcDays(first,end)+1));
+ const daily=lcDaily(pid,end);
+ let acute=0,total28=0,ewA=0,ewC=0;
+ for(let d=0;d<28;d++){
+  const v=daily[lcDay(end,-d)]||0;
+  total28+=v;
+  if(d<7){
+   acute+=v;
+   ewA+=.28*Math.pow(1-.28,d)*v;
+  }
+  ewC+=.10*Math.pow(1-.10,d)*v;
+ }
+ ewA/=1-Math.pow(1-.28,7);
+ ewC/=1-Math.pow(1-.10,28);
+ const chronic=total28/4;
+ const sma=chronic>0?acute/chronic:null;
+ const ewma=ewC>0?ewA/ewC:null;
  if(days<28)return{ready:false,days,sma,ewma,status:'gris',label:'Provisional · '+days+'/28 días',acute,chronic,ewA,ewC};
- const vals=[sma,ewma].filter(x=>x!=null&&Number.isFinite(x));if(!vals.length)return{ready:true,days,sma,ewma,status:'gris',label:'Sin carga crónica',acute,chronic,ewA,ewC};
+ if(chronic<=0||ewC<=0)return{ready:false,days,sma,ewma,status:'gris',label:'Sin carga reciente',acute,chronic,ewA,ewC};
+ const vals=[sma,ewma].filter(x=>x!=null&&Number.isFinite(x));
+ if(!vals.length)return{ready:false,days,sma,ewma,status:'gris',label:'Sin carga reciente',acute,chronic,ewA,ewC};
  const level=v=>v<.8?0:v<=1.3?1:v<=1.5?2:v<=2?3:4;
  const labels=[['azul','Bajo'],['verde','Óptimo'],['amarillo','Alerta'],['naranja','Peligro'],['rojo','Crítico']];
  const worst=Math.max(...vals.map(level)),[status,label]=labels[worst];
